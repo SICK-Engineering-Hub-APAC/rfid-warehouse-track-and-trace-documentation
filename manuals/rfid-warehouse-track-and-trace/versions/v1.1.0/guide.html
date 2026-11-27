@@ -61,13 +61,11 @@
             <h1>RFID Warehouse Track and Trace</h1>
             <p>A practical guide to receiving, locating, moving, checking out and dispatching assets with the Admin web application, gantries, checkout workstation and S-RFID Reader handheld.</p>
           </section>
-          <p class="small muted">Screenshots show examples. Your site names, addresses, permissions, connected devices, data and enabled rules may differ. This manual describes the current implementation; verify installed application versions with your site administrator.</p>
-
           <section class="manual-section" id="start">
             <h2>Start and sign in</h2>
             <ol class="steps">
               <li>Turn on the Main PC, Checkout PC, network equipment, gantries and handhelds. The Main PC Admin software and Checkout PC software normally start automatically after Windows starts.</li>
-              <li>Open the site-provided Admin web address on the Main PC and the checkout address on the Checkout PC. A development workstation may use <code>http://localhost:4200</code> and <code>http://localhost:4201</code>; production addresses can differ.</li>
+              <li>Open the Admin web address on the Main PC and the checkout address on the Checkout PC. The default web address on each PC is <code>http://localhost:8080</code>; your site addresses may differ.</li>
               <li>If the Admin software is still inaccessible after startup, double-click <code>start-sick-p4-warehouse-track-and-trace.bat</code> on the Main PC desktop. If checkout is inaccessible, double-click <code>start-sick-p4-rfid-checkout.bat</code> on the Checkout PC desktop. Allow startup to finish and refresh the browser. Ask support if the shortcut is missing or the app remains unavailable.</li>
               <li>On Admin web, sign in with the account supplied by the site. Where available, <b>Continue as Viewer</b> opens the restricted Viewer experience. Use the profile menu to manage your own preferences or password and sign out.</li>
               <li>Check network, device and reader status before handling assets. Record the actual site URLs with your administrator; <code>localhost</code> refers only to the computer running the browser.</li>
