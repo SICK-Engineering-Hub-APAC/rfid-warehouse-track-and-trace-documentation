@@ -1,0 +1,7 @@
+{
+  "system": "RFID Warehouse Track and Trace",
+  "documentationVersion": "1.1.0",
+  "company": "SICK",
+  "pages": ["index.html", "guide.html"],
+  "revisionNotes": "Updated guidance for the current Admin and Viewer portal, scan-driven asset movements, gantry dashboards, dispatch checkout, and S-RFID Reader handheld installation and workflows."
+}

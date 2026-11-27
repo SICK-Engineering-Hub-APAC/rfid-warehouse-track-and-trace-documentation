@@ -314,15 +314,18 @@ $cards = $manualEntries | ForEach-Object {
     $latest = ConvertTo-HtmlText $_.Latest
     $compatibility = ConvertTo-HtmlText $_.Compatibility
     @"
-        <a class="manual-card" href="$publicPath/index.html">
-          <h2>$title</h2>
-          <p>$description</p>
-          <div class="manual-card__meta">
-            <span class="badge">Latest $latest</span>
-            <span class="badge">$compatibility</span>
-            <span class="badge">$(@($_.Versions).Count) version(s)</span>
-          </div>
-        </a>
+        <div>
+          <a class="manual-card" href="$publicPath/index.html">
+            <h2>$title</h2>
+            <p>$description</p>
+            <div class="manual-card__meta">
+              <span class="badge">Latest $latest</span>
+              <span class="badge">$compatibility</span>
+              <span class="badge">$(@($_.Versions).Count) version(s)</span>
+            </div>
+          </a>
+          <p><a href="manuals/$slug/versions.html">View manual versions</a></p>
+        </div>
 "@
 }
 

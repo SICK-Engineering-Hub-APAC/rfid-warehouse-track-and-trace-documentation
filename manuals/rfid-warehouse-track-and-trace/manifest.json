@@ -4,11 +4,18 @@
   "description": "Operating and configuration guidance for warehouse Storage, Dispatch Checkout, RFID monitoring, asset movement planning, and system administration.",
   "publicPath": "usage-manual",
   "manualType": "End-user manual",
-  "latest": "v1.0.0",
+  "latest": "v1.1.0",
   "versions": [
     {
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "status": "Current",
+      "date": "2026-11-27",
+      "summary": "Updated Admin, Viewer, movement, gantry, checkout and handheld guidance.",
+      "compatibleAppVersions": []
+    },
+    {
+      "version": "v1.0.0",
+      "status": "Archived",
       "date": "",
       "summary": "Screenshot-enhanced end-user manual.",
       "compatibleAppVersions": ["v1.0.0"]

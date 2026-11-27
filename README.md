@@ -2,8 +2,8 @@
 
 Public GitHub Pages documentation for the SICK RFID Warehouse Track and Trace
 system, adapted from the AI LOTO Monitoring documentation site's layout and
-PowerShell build. The supplied screenshot-enhanced v1.0.0 manual and its assets
-are preserved in the versioned source directory.
+PowerShell build. The current v1.1.0 manual covers Admin, Viewer, gantry,
+dispatch, and handheld workflows. The original v1.0.0 manual remains available.
 
 ## Entry Points
 
@@ -12,6 +12,7 @@ are preserved in the versioned source directory.
 | `/` | Documentation homepage |
 | `/usage-manual/` | Latest end-user manual, with all pages and screenshots |
 | `/manuals/rfid-warehouse-track-and-trace/versions.html` | Published manual versions |
+| `/manuals/rfid-warehouse-track-and-trace/v1.1.0/` | Permanent v1.1.0 manual |
 | `/manuals/rfid-warehouse-track-and-trace/v1.0.0/` | Permanent v1.0.0 manual |
 
 These paths are relative to the GitHub Pages repository URL, not the domain root.
@@ -24,6 +25,7 @@ assets/                              Shared reference-site styles and SICK brand
 manuals/rfid-warehouse-track-and-trace/
   manifest.json                      Published versions and latest-manual selection
   versions/v1.0.0/                   Original manual HTML, metadata, and assets
+   versions/v1.1.0/                   Current guide and application screenshots
 tools/Build-Site.ps1                  Generates the static site and navigation
 tools/check-site.mjs                 Checks HTML links, anchors, and asset paths
 tools/release-docs.sh                 Validates and pushes an annotated release tag
@@ -79,24 +81,28 @@ After committing and pushing your documentation changes, use Git Bash:
 
 ```bash
 npm ci
-./tools/release-docs.sh --tag v1.0.0
+./tools/release-docs.sh --tag v1.1.0
 ```
 
 The helper builds and validates first, rejects a dirty working tree and duplicate
-tags, then creates and pushes an annotated tag. Tags require the `vX.Y.Z` format;
-the published manual directory remains `v1.0.0`. When `--tag` is omitted, it reads
+tags, then creates and pushes an annotated tag. Tags require the `vX.Y.Z` format.
+When `--tag` is omitted, it reads
 `latest` from the publication manifest. `--skip-build` skips local build and link
 validation; CI still validates before publishing.
 
 Alternatively, after local validation:
 
 ```bash
-git tag -a v1.0.0 -m "Release RFID documentation v1.0.0"
-git push origin v1.0.0
+git tag -a v1.1.0 -m "Release RFID documentation v1.1.0"
+git push origin v1.1.0
 ```
 
 Do not reuse an existing release tag. Confirm successful deployment and the
 published URL in the workflow's deployment job.
+
+Before publishing, review screenshots for site-specific network addresses,
+order identifiers, asset data, and other information unsuitable for public
+distribution. Do not publish passwords, tokens, or private credentials.
 
 ## Add A Manual Version
 
