@@ -260,8 +260,45 @@
 
           <section class="manual-section" id="handheld-settings">
             <h2>Handheld settings and diagnostics</h2>
-            <p>Open <b>Settings</b> from the app menu and authenticate with the local settings administrator account. The default username is <code>admin</code> and the default password is <code>Welcome1</code>. If these have been changed, use the current site-approved credentials. Change the default password after first access. Authorized technicians can configure General/language, device and location, Admin API, MQTT, reader and offline sync, cache, access password and service tools. Load and select a location if needed; the confirmed rack remains authoritative for a rack stock take. Review validation messages and select <b>Save</b>; <b>Cancel</b> discards draft edits. <b>Restore Defaults</b> changes configuration and should be used only under an approved recovery procedure.</p>
+            <p>Open <b>Settings</b> from the app menu and authenticate with the local settings administrator account. The default username is <code>admin</code> and the default password is <code>Welcome1</code>. If these have been changed, use the current site-approved credentials. Change the default password after first access.</p>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_12.png" alt="Handheld Settings Access sign-in dialog" loading="lazy" /><figcaption>Enter the local Settings credentials and choose Unlock Settings.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_13.png" alt="Handheld Settings Sections selector" loading="lazy" /><figcaption>Choose a Settings section; indicators show the connection state.</figcaption></figure>
+            </div>
+            <h3>Choose and save a settings section</h3>
+            <p>Tap a tile under <b>Settings Sections</b>, then scroll down to its fields and the <b>Actions</b> area. Edit the values approved by the site and tap <b>Save</b>. Check for the success message; if validation fails, correct the displayed errors and save again. Connection tests use the saved configuration, so save intended changes before testing them. <b>Cancel</b> discards unsaved changes. A saved technical password appears as masked characters; leave that placeholder unchanged to keep it. Clearing the field and saving removes the saved credential. <b>Restore Defaults</b> asks for confirmation and resets configuration; stored technical credentials are cleared separately. Use it only as directed by support, and make sure connection settings and credentials can be restored before confirming.</p>
+            <h3>General and Device Location</h3>
+            <p><b>General</b> contains the Device ID and English/Chinese language choice. The Device ID must match the registered handheld device used by the Admin system. Select a language and save to apply the choice.</p>
+            <p>In <b>Device Location</b>, tap <b>Choose Location</b> to load the list from Admin, select the assigned location or <b>Any warehouse</b>, and save. If locations do not load, check the Admin API connection and retry. For Rack Stock Take, the confirmed rack's location is authoritative even when a device location is configured.</p>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_14.png" alt="Handheld General settings with device ID, language and actions" loading="lazy" /><figcaption>General settings and the Save, Cancel and Restore Defaults actions.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_16.png" alt="Handheld Device Location settings" loading="lazy" /><figcaption>Choose the device location and save the selection.</figcaption></figure>
+            </div>
+            <h3>Remote API</h3>
+            <p>Set the site-approved Admin <b>Base URL</b>, health, location, asset, rack, device-login and refresh paths, timeout and retry count. If the site requires device authentication, set <b>Credential Required</b> and the registered device login password. Save intended changes, then use <b>Test API Connection</b> and verify the Admin status; a successful connection test alone does not prove a stock-take update succeeded.</p>
+            <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_17.png" alt="Handheld Remote API settings and connection test" loading="lazy" /><figcaption>Remote API settings. Use the site-approved address and paths.</figcaption></figure>
+            <h3>MQTT</h3>
+            <p>Choose the site-approved protocol and TLS setting, broker host and port, username/password, client ID and keep-alive. The section also contains clean-session, QoS, topic prefix, RFID observation and handheld-result topic templates, timeout and reconnect settings. Use the values provided by the site administrator; do not copy another device's client ID or assume the pictured addresses are yours. Save intended changes, then use <b>Test MQTT Connection</b> and check the MQTT indicator and backend responses.</p>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_22.png" alt="Handheld MQTT protocol, TLS, broker host and port" loading="lazy" /><figcaption>MQTT connection settings and test.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_25.png" alt="Handheld MQTT QoS, topic and reconnect settings" loading="lazy" /><figcaption>MQTT topics and reconnect settings.</figcaption></figure>
+            </div>
+            <h3>RFID and Offline Sync</h3>
+            <p>Set the RFID duplicate-read window and use <b>Test RFID Connection</b> to check the reader. Automatic sync, batch size, retry intervals and limit, stale-publishing recovery, queue size and retention control how pending observations are stored and retried. Change them only with support: disabling automatic sync or using unsuitable queue or retention values can delay or lose operational evidence. Preserve pending data until it has been confirmed by the central system.</p>
+            <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_29.png" alt="Handheld offline sync retry, queue and retention settings" loading="lazy" /><figcaption>Offline sync retry, queue and retention controls.</figcaption></figure>
+            <h3>Reference Cache and Settings Access Password</h3>
+            <p><b>Reference Cache</b> sets the lifetime of cached locations, racks, assets and unknown tags, plus the stale-display grace period, in milliseconds. Cached information can be out of date; verify current records when connectivity is restored. In <b>Settings Access Password</b>, enter the current password, new password and matching confirmation, then tap <b>Change Password</b>. Keep the new password under site-approved access controls.</p>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_30.png" alt="Handheld Reference Cache settings" loading="lazy" /><figcaption>Reference Cache lifetimes and stale-display grace.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_33.png" alt="Handheld Settings Access Password change form" loading="lazy" /><figcaption>Change the local Settings access password.</figcaption></figure>
+            </div>
+            <h3>Service Tools and Diagnostics</h3>
+            <p>Choose <b>Service Tools</b> and <b>Open Diagnostics</b>, or open Diagnostics from the app menu. This is separate from the CipherLab EZConfig and ReaderConfig device utilities; changes in those utilities should follow the approved device configuration.</p>
             <p><b>Diagnostics</b> shows reader and scanner state, Admin and MQTT connection details, local database health and outbox counts. <b>Test RFID</b>, <b>Test API</b>, <b>Test MQTT</b> and <b>Retry Sync</b> assist an authorized technician. Pending, publishing, retryable and permanent failures have different meanings. Published means handed to the broker; check the backend response and Admin records for the business result. <b>About</b> gives the app/build information for support.</p>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_34.png" alt="Handheld Service Tools screen" loading="lazy" /><figcaption>Open Diagnostics from Service Tools.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_37.png" alt="Handheld Diagnostics tests and retry controls" loading="lazy" /><figcaption>Use Diagnostics to test connections and retry sync.</figcaption></figure>
+            </div>
             <p>Do not share settings passwords, API keys, broker credentials or tokens. Changing server, topic, reader or location settings can stop all subsequent operations.</p>
           </section>
 
