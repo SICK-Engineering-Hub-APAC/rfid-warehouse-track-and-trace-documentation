@@ -89,15 +89,18 @@ sg-st-engineering-p4-warehouse-track-and-trace.
 
    Home includes Checkout. PO/CO can be scanned, typed/verified or chosen from
    the list. Scanned/typed codes require a known order with non-dispatched
-   assets; rack QR is rejected. Selected order enables RFID capture.
-   Matching non-dispatched assets are staged. Wrong-order/dispatched/offline
-   unresolved tags are excluded with warnings; unknown tags are counted.
+   assets; rack QR is rejected. List values are already sourced from Admin and
+   are selected directly, without repeating that open-asset verification.
+   Selected order enables RFID capture. Matching non-dispatched assets are
+   staged. Wrong-order/dispatched/offline unresolved tags are excluded with
+   warnings; unknown tags are counted but not submitted.
    Submit sends staged rows as DISPATCH with no rack. There is no workstation
    whole-order completeness switch. Pending confirmation locks normal editing.
    Success/duplicate clears local selection; partial/failure retains review.
    Checkout screen context is memory-only, but submitted outbox data persists.
    Cancel does not recall already queued work. The staged list retains at
-   most 500 distinct assets; the manual warns to keep batches within that limit.
+   most 500 distinct assets and evicts an older local row when a 501st distinct
+   tag is added, so operators must split larger batches and verify counts.
 
 5. Handheld Stock Take PO/CO QR selection
    handheld-app/src/features/rack-storage/RackStorageScreen.tsx
@@ -112,11 +115,14 @@ sg-st-engineering-p4-warehouse-track-and-trace.
    Confirm rack before PO/CO QR selection. Plain PO/CO code is verified online;
    a known order is accepted without Checkout's non-dispatched count condition.
    A verified value can be selected even if absent from the loaded list.
-   Clear PO/CO re-enables QR/Verify; list selection remains available.
-   Display/submission filters captured assets by the selected order.
+   Clear PO/CO re-enables QR/Verify, shows all locally staged assets again, and
+   leaves list selection available. Asset scanning is also possible after rack
+   confirmation before PO/CO selection, but submission remains blocked until a
+   valid order is chosen. Display/submission filters by the selected order.
    Submit requires a rack, valid order, matching asset and no unresolved-offline
-   blocker. It sends STOCK_TAKE with rack ID and PO/CO. Persisted Stock Take
-   recovery is distinct from memory-only Checkout recovery.
+   blocker. It sends STOCK_TAKE with rack ID and PO/CO. The local recent-asset
+   list retains at most 100 distinct assets and evicts older rows when exceeded.
+   Persisted Stock Take recovery is distinct from memory-only Checkout recovery.
 
 6. Checkout PC differences
    dispatch-app/backend/src/domain/dispatch-asset-status-policy.ts
@@ -130,11 +136,8 @@ sg-st-engineering-p4-warehouse-track-and-trace.
 
 Admin screenshot review
 -----------------------
-The five supplied images were reviewed and are included at:
+The five supplied images were viewed and copied without alteration to:
 assets/images/updates-20261207/admin/
-
-The public Assets copies mask RFID identifiers, order and item details, and
-record timestamps. The two RFID Rules screenshots are unchanged.
 
 assets_1.png      Updated Assets list with In Transit badges.
 assets_2.png      Asset Details with In Transit and empty placement fields.
@@ -176,8 +179,7 @@ Draft package validation completed
 - Parsed all 20 HTML documents across the three editions and checked local
   links, anchors and asset paths across 270 files: passed.
 - Draft HTML parses without errors; manifest versions and page lists agree.
-- Five new Admin images are referenced. The initial draft images matched the
-  supplied files before masking the three Assets images for publication.
+- Five new Admin images are referenced and match supplied file hashes.
 - Eight numbered handheld screenshot placeholders are present.
 - SHA-256 comparison: all 94 original v1.0.0 files remain unchanged.
 - Hash comparison: all 84 v1.1.0 files match the adjacent original edition.
