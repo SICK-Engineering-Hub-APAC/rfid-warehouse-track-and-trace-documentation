@@ -1,21 +1,12 @@
-VERSION 1.2.0 DRAFT - IMPLEMENTATION AND SCREENSHOT REVIEW
+MANUAL v1.2.0 - MAINTENANCE REVIEW AND SCREENSHOT CHECKLIST
 Reviewed: 2026-12-07
 
 Scope
 -----
-New and directly dependent guidance was traced across the central backend,
-Admin frontend, handheld and Checkout PC implementation. Existing 1.1.0
-guidance and useful screenshots were retained. This is a documentation
-draft, not a production deployment test or application-release certificate.
+Guidance was traced across the central backend, Admin frontend, handheld
+and Checkout PC implementation. This review is not a production deployment
+test or application-release certificate.
 No system source code, device configuration or live inventory was changed.
-
-Historical editions
--------------------
-The requested workspace initially contained only v1.0.0.
-The adjacent rfid-warehouse-track-and-trace-documentation project contained
-the existing v1.1.0 edition dated 2026-11-27. It was copied, not reconstructed.
-The v1.2.0 package is based on that edition. Earlier edition contents remain
-unchanged; only the top-level version registry adds the new draft.
 
 Implementation evidence
 -----------------------

@@ -8,16 +8,16 @@
   "versions": [
     {
       "version": "v1.2.0",
-      "status": "Draft",
+      "status": "Current edition",
       "date": "2026-12-07",
-      "summary": "In Transit asset status, handheld Checkout, shared checkout RFID rules, and stock-take PO/CO QR selection. Updated handheld screenshots pending.",
+      "summary": "Operator and administrator guide for RFID asset tracking, warehouse movements, stock take, dispatch checkout, and site configuration.",
       "compatibleAppVersions": []
     },
     {
       "version": "v1.1.0",
-      "status": "Current released edition",
+      "status": "Archived",
       "date": "2026-11-27",
-      "summary": "Updated Admin, Viewer, movement, gantry, checkout and handheld guidance.",
+      "summary": "Admin, Viewer, movement, gantry, checkout and handheld guidance.",
       "compatibleAppVersions": []
     },
     {

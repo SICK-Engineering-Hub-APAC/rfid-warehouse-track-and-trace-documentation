@@ -1,16 +1,14 @@
 {
   "system": "RFID Warehouse Track and Trace",
   "documentationVersion": "1.2.0",
-  "status": "Draft",
+  "status": "Released",
   "date": "2026-12-07",
   "company": "SICK",
   "pages": ["index.html", "guide.html"],
-  "revisionNotes": "Adds In Transit asset status, handheld Checkout with backend confirmation, shared checkout Processing rule configuration, and stock-take PO/CO QR verification alongside list selection. Retains earlier operating guidance and marks inherited handheld screenshots as historical.",
   "evidence": {
     "implementationReviewDate": "2026-12-07",
-    "baseDocumentationVersion": "1.1.0",
     "adminScreenshotDate": "2026-12-07",
-    "handheldScreenshots": "Inherited from v1.1.0; updated Home, Checkout and stock-take PO/CO screenshots pending.",
+    "handheldScreenshots": "Additional Home, Checkout and stock take screenshots are pending.",
     "reviewNotes": "REVIEW_NOTES.txt",
     "applicationCompatibility": "Reviewed against the supplied working source tree; no application release version is certified."
   }
