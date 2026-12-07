@@ -202,6 +202,7 @@ function Update-AliasHtmlPaths {
         $content = $content.Replace("../../../assets/", "../assets/")
         $content = $content.Replace("../../../index.html", "../index.html")
         $content = $content.Replace("../versions.html", "../manuals/$Slug/versions.html")
+        $content = $content -replace 'href="\.\./(v\d+\.\d+\.\d+/)', ('href="../manuals/' + $Slug + '/$1')
         Set-Content -LiteralPath $_.FullName -Value $content -Encoding UTF8
     }
 }

@@ -1,0 +1,191 @@
+VERSION 1.2.0 DRAFT - IMPLEMENTATION AND SCREENSHOT REVIEW
+Reviewed: 2026-12-07
+
+Scope
+-----
+New and directly dependent guidance was traced across the central backend,
+Admin frontend, handheld and Checkout PC implementation. Existing 1.1.0
+guidance and useful screenshots were retained. This is a documentation
+draft, not a production deployment test or application-release certificate.
+No system source code, device configuration or live inventory was changed.
+
+Historical editions
+-------------------
+The requested workspace initially contained only v1.0.0.
+The adjacent rfid-warehouse-track-and-trace-documentation project contained
+the existing v1.1.0 edition dated 2026-11-27. It was copied, not reconstructed.
+The v1.2.0 package is based on that edition. Earlier edition contents remain
+unchanged; only the top-level version registry adds the new draft.
+
+Implementation evidence
+-----------------------
+Paths below are relative to the supplied system source root,
+sg-st-engineering-p4-warehouse-track-and-trace.
+
+1. In Transit asset status and placement
+   backend/src/shared/p4-domain/status-contract.ts
+   backend/src/shared/p4-domain/asset-workflow-edit-policy.ts
+   backend/src/modules/movement-validation/scan-driven-tracking.service.ts
+     supports, record, resolveScanDrivenAssetStatus, isScanDrivenCheckout
+   backend/src/modules/movement-validation/scan-driven-tracking.service.spec.ts
+   backend/src/modules/movement-validation/movement-transition-decision.service.ts
+     computeAssetEffects, nextAssetStatus
+
+   Supported gantry departures of Received/In Storage stock set IN_TRANSIT;
+   rack is cleared and departure location remains recorded. Warehouse arrival
+   stores the asset. Operation Area arrival restores the recorded departure
+   status or In Storage. Staging and final dispatch take precedence.
+   READY_FOR_DISPATCH is not converted to IN_TRANSIT on gantry exit.
+   Movement timeout/closure is separate from asset lifecycle status.
+   Route-based completion rejects IN_TRANSIT as an arrival outcome.
+   Manual edit policy clears the prior rack on transition into IN_TRANSIT
+   and rejects a new rack assignment while the item is in transit.
+
+2. Central validation, checkout rule matching and response
+   backend/src/modules/movement-validation/movement-validation.service.ts
+     recordScanEvent, processObservationEvent, resolveTrustedSource,
+     resolveOperationAreaLocation, resolveRackAnchoredSource
+   backend/src/modules/rfid-rules/rfid-rules.service.ts
+     getRuntimeRulesForSourceDevice, matchProcessingRule
+   backend/src/shared/p4-domain/device-rfid-processing-config.ts
+   backend/src/shared/p4-domain/dispatch-status-safety.ts
+   backend/src/modules/mqtt/mqtt.controller.ts
+   backend/src/modules/mqtt/handheld-operation-result.ts
+
+   Handheld DISPATCH without rack is a checkout observation. At supported
+   managed locations it needs a matching staging rule targeting
+   READY_FOR_DISPATCH. Registered device type and trusted location are checked.
+   Missing handheld checkout location is resolved to exactly one Operation
+   Area when no location is sent. A supplied location must agree with fixed
+   device-master placement when applicable. A confirmed rack instead anchors
+   Stock Take placement. The backend returns SUCCEEDED/PARTIAL/FAILED/DUPLICATE
+   with request ID and counts; partial processing does not roll back successes.
+   There is no separate per-transaction human approval workflow on this path.
+   Final DISPATCHED is guarded by Gantry Reader, Operation Area, EXIT,
+   DISPATCH, READY_FOR_DISPATCH and shipment context.
+
+3. Admin rule form
+   frontend/src/app/modules/rfid-rules/components/rfid-rule-form/
+     rfid-rule-form.component.ts
+     rfid-rule-form.component.html
+
+   Source Devices is multi-select. Current statuses include IN_TRANSIT.
+   Gantry selection controls direction fields. Scanned rack assignment is
+   handheld-only. Movement Completion Status excludes DISPATCHED and IN_TRANSIT.
+   The supplied shared checkout example explicitly requires PO/CO, not Rack ID,
+   targets Ready for Dispatch, uses scanned location and clears rack.
+   Supported scan-driven placement is derived centrally; Movement rules are
+   not universal overrides for that path.
+
+4. Handheld Checkout
+   handheld-app/src/screens/HomeScreen.tsx
+   handheld-app/src/features/checkout/CheckoutScreen.tsx
+   handheld-app/src/features/checkout/CheckoutWorkflowService.ts
+     scanShipmentCode, selectShipmentId, handleTag, submitCheckout,
+     handleOperationResponse, cancel, verifyShipmentCode
+   handheld-app/src/api/ShipmentRepository.ts
+   handheld-app/src/rfid/RfidObservationOutboxService.ts
+   handheld-app/src/i18n/messages.ts
+
+   Home includes Checkout. PO/CO can be scanned, typed/verified or chosen from
+   the list. Scanned/typed codes require a known order with non-dispatched
+   assets; rack QR is rejected. Selected order enables RFID capture.
+   Matching non-dispatched assets are staged. Wrong-order/dispatched/offline
+   unresolved tags are excluded with warnings; unknown tags are counted.
+   Submit sends staged rows as DISPATCH with no rack. There is no workstation
+   whole-order completeness switch. Pending confirmation locks normal editing.
+   Success/duplicate clears local selection; partial/failure retains review.
+   Checkout screen context is memory-only, but submitted outbox data persists.
+   Cancel does not recall already queued work. The staged list retains at
+   most 500 distinct assets; the manual warns to keep batches within that limit.
+
+5. Handheld Stock Take PO/CO QR selection
+   handheld-app/src/features/rack-storage/RackStorageScreen.tsx
+     verifyAndSelectShipmentCode, awaitingShipmentQr, selectedShipmentValid
+   handheld-app/src/features/rack-storage/StorageWorkflowService.ts
+     scanRackQrCode, selectShipmentId, getCompletionBlockedReasons,
+     enqueueSubmitObservation, handleOperationResponse, restorePersistedWorkflow
+   handheld-app/src/features/checkout/CheckoutWorkflowService.ts
+     verifyShipmentCode
+   handheld-app/src/api/ShipmentRepository.ts
+
+   Confirm rack before PO/CO QR selection. Plain PO/CO code is verified online;
+   a known order is accepted without Checkout's non-dispatched count condition.
+   A verified value can be selected even if absent from the loaded list.
+   Clear PO/CO re-enables QR/Verify; list selection remains available.
+   Display/submission filters captured assets by the selected order.
+   Submit requires a rack, valid order, matching asset and no unresolved-offline
+   blocker. It sends STOCK_TAKE with rack ID and PO/CO. Persisted Stock Take
+   recovery is distinct from memory-only Checkout recovery.
+
+6. Checkout PC differences
+   dispatch-app/backend/src/domain/dispatch-asset-status-policy.ts
+   dispatch-app/backend/src/checkout/central-checkout-client.ts
+   dispatch-app/backend/src/domain/dispatch-partial-checkout-policy.ts
+
+   Current default local accepted states are IN_STORAGE and IN_TRANSIT;
+   DISPATCH_ACCEPTED_ASSET_STATUSES can override them. PC expected-list,
+   partial/strict validation and HTTP central transaction remain distinct
+   from handheld subset submission and MQTT result confirmation.
+
+Admin screenshot review
+-----------------------
+The five supplied images were reviewed and are included at:
+assets/images/updates-20261207/admin/
+
+The public Assets copies mask RFID identifiers, order and item details, and
+record timestamps. The two RFID Rules screenshots are unchanged.
+
+assets_1.png      Updated Assets list with In Transit badges.
+assets_2.png      Asset Details with In Transit and empty placement fields.
+assets_3.png      Historical Warehouse 2 Exit scan evidence.
+rfid-rules_1.png  Shared Checkout PC/Handheld Scanner staging plus final gantry.
+rfid-rules_2.png  Shared staging rule edit panel, PO/CO and location/rack effects.
+
+The list displays Warehouse 2 while the pictured asset detail has no Location;
+the historical scan retains an In storage check state. This inconsistency is
+not corrected or explained away as current behavior. The manual explicitly
+separates current asset state, old scan evidence and physical placement.
+
+Handheld screenshot capture checklist
+------------------------------------
+HH120-01  Home quick actions including Checkout and connection indicators.
+HH120-02  Checkout PO/CO QR, typed Verify, list and Location before selection.
+HH120-03  Checkout invalid/rack QR warning using approved sample data.
+HH120-04  Checkout selected PO/CO, staged rows, warnings and Submit checkout.
+HH120-05  Checkout waiting state and success/partial Last checkout results.
+HH120-06  Stock Take confirmed rack plus new PO/CO QR/Verify/list controls.
+HH120-07  Stock Take verified order, filtered rows, Clear PO/CO and validation.
+HH120-08  Stock Take waiting and backend result; later pair with Admin placement.
+
+Capture on the updated deployed app before publishing this draft as final.
+Use non-production sample records where possible; exclude credentials/tokens.
+Replace the matching numbered placeholder with a local figure and caption,
+update historical captions, and rerun local link/image validation.
+
+Remaining publication review
+----------------------------
+- Supply updated handheld captures and confirm exact deployed UI labels.
+- Confirm site-approved source devices, location and enabled rule configuration.
+- Confirm application release compatibility; currently intentionally unspecified.
+- Check the screenshot list/detail discrepancy against the deployed UI.
+- Validate central results with approved physical test items before rollout.
+
+Draft package validation completed
+---------------------------------
+- Parsed all 20 HTML documents across the three editions and checked local
+  links, anchors and asset paths across 270 files: passed.
+- Draft HTML parses without errors; manifest versions and page lists agree.
+- Five new Admin images are referenced. The initial draft images matched the
+  supplied files before masking the three Assets images for publication.
+- Eight numbered handheld screenshot placeholders are present.
+- SHA-256 comparison: all 94 original v1.0.0 files remain unchanged.
+- Hash comparison: all 84 v1.1.0 files match the adjacent original edition.
+- Browser check: index redirect, all referenced images, mobile navigation,
+  image enlargement and Escape dismissal passed.
+- Browser layout: no horizontal overflow at 375 px or 1440 px. The draft
+  bounds inherited phone images to their container; older editions are untouched.
+- Shared manual JavaScript syntax check passed.
+
+Validation covers the documentation package, not live transactions or
+deployment. The temporary loopback-only preview was used solely for checks.

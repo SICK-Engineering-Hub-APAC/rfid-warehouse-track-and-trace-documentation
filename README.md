@@ -2,8 +2,9 @@
 
 Public GitHub Pages documentation for the SICK RFID Warehouse Track and Trace
 system, adapted from the AI LOTO Monitoring documentation site's layout and
-PowerShell build. The current v1.1.0 manual covers Admin, Viewer, gantry,
-dispatch, and handheld workflows. The original v1.0.0 manual remains available.
+PowerShell build. The latest manual, v1.2.0, is a draft covering In Transit,
+handheld Checkout, and Stock Take PO/CO QR selection. Updated handheld
+screenshots are pending. The v1.1.0 and v1.0.0 editions remain available.
 
 ## Entry Points
 
@@ -12,6 +13,7 @@ dispatch, and handheld workflows. The original v1.0.0 manual remains available.
 | `/` | Documentation homepage |
 | `/usage-manual/` | Latest end-user manual, with all pages and screenshots |
 | `/manuals/rfid-warehouse-track-and-trace/versions.html` | Published manual versions |
+| `/manuals/rfid-warehouse-track-and-trace/v1.2.0/` | Permanent v1.2.0 draft |
 | `/manuals/rfid-warehouse-track-and-trace/v1.1.0/` | Permanent v1.1.0 manual |
 | `/manuals/rfid-warehouse-track-and-trace/v1.0.0/` | Permanent v1.0.0 manual |
 
@@ -25,7 +27,8 @@ assets/                              Shared reference-site styles and SICK brand
 manuals/rfid-warehouse-track-and-trace/
   manifest.json                      Published versions and latest-manual selection
   versions/v1.0.0/                   Original manual HTML, metadata, and assets
-   versions/v1.1.0/                   Current guide and application screenshots
+  versions/v1.1.0/                   Previous guide and application screenshots
+  versions/v1.2.0/                   New draft and updated Admin screenshots
 tools/Build-Site.ps1                  Generates the static site and navigation
 tools/check-site.mjs                 Checks HTML links, anchors, and asset paths
 tools/release-docs.sh                 Validates and pushes an annotated release tag

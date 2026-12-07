@@ -4,11 +4,18 @@
   "description": "Operating and configuration guidance for warehouse Storage, Dispatch Checkout, RFID monitoring, asset movement planning, and system administration.",
   "publicPath": "usage-manual",
   "manualType": "End-user manual",
-  "latest": "v1.1.0",
+  "latest": "v1.2.0",
   "versions": [
     {
+      "version": "v1.2.0",
+      "status": "Draft",
+      "date": "2026-12-07",
+      "summary": "In Transit asset status, handheld Checkout, shared checkout RFID rules, and stock-take PO/CO QR selection. Updated handheld screenshots pending.",
+      "compatibleAppVersions": []
+    },
+    {
       "version": "v1.1.0",
-      "status": "Current",
+      "status": "Current released edition",
       "date": "2026-11-27",
       "summary": "Updated Admin, Viewer, movement, gantry, checkout and handheld guidance.",
       "compatibleAppVersions": []

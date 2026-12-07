@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RFID Warehouse Track and Trace | User Manual v1.2.0 - Draft</title>
+    <link rel="icon" type="image/svg+xml" href="assets/images/brand/sick-logo.svg" />
+    <link rel="stylesheet" href="assets/css/manual.css" />
+    <style>
+      section[id] { scroll-margin-top: 76px; }
+      .manual-section { padding-top: 16px; }
+      .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+      .screens .figure { min-width: 0; }
+      .screens .phone img { max-height: 700px; max-width: 100%; width: auto; margin: auto; }
+      .manual-section table { width: 100%; }
+      .nav a { overflow-wrap: anywhere; }
+      @media (max-width: 700px) {
+        .screens { grid-template-columns: minmax(0, 1fr); }
+        .manual-section table { min-width: 0; display: block; }
+        .manual-section thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+        .manual-section tbody, .manual-section tr, .manual-section td { display: block; }
+        .manual-section td:first-child { font-weight: 700; background: var(--syn-neutral-100); border-bottom: 0; padding-bottom: 5px; }
+        .manual-section td + td { padding-top: 5px; }
+        .manual-section tr + tr { border-top: 1px solid var(--syn-neutral-300); }
+      }
+    </style>
+  </head>
+  <body data-page="guide.html">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <img alt="SICK" src="assets/images/brand/sick-logo.svg" />
+          <h1>RFID Warehouse Track and Trace</h1>
+          <p>End-User Manual · v1.2.0 Draft<br />Reviewed 7 December 2026<br />SICK</p>
+        </div>
+        <nav class="nav" aria-label="Manual sections">
+          <div class="nav-group">Start here</div>
+          <a href="#revision">What's new in 1.2.0</a>
+          <a href="#start">Start and sign in</a>
+          <a href="#roles">Admin and Viewer</a>
+          <a href="#overview">How the system works</a>
+          <a href="#movements">Asset movements</a>
+          <a href="#in-transit">In Transit asset status</a>
+          <div class="nav-group">Admin web</div>
+          <a href="#dashboard">Dashboard</a>
+          <a href="#assets">Assets</a>
+          <a href="#locations">Locations and racks</a>
+          <a href="#devices">Devices</a>
+          <a href="#rules">RFID and alert rules</a>
+          <a href="#checkout-rule">Enable handheld checkout</a>
+          <a href="#monitoring">Scans and alerts</a>
+          <a href="#settings">Settings and records</a>
+          <div class="nav-group">Workstations and devices</div>
+          <a href="#gantry">Gantry dashboard</a>
+          <a href="#checkout">Dispatch checkout</a>
+          <a href="#handheld-install">Install handheld app</a>
+          <a href="#handheld">Handheld operation</a>
+          <a href="#handheld-checkout">Handheld Checkout</a>
+          <a href="#stocktake">Rack stock take</a>
+          <a href="#handheld-settings">Handheld settings</a>
+          <div class="nav-group">Support</div>
+          <a href="#troubleshooting">Troubleshooting</a>
+          <a href="#reference">Status reference</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" type="button">☰ Menu</button>
+          <div class="title">User Manual</div>
+          <div class="meta">Documentation v1.2.0 · Draft</div>
+        </header>
+        <article class="content">
+          <section class="hero">
+            <h1>RFID Warehouse Track and Trace</h1>
+            <p>A practical guide to receiving, locating, moving, checking out and dispatching assets with the Admin web application, gantries, checkout workstation and S-RFID Reader handheld.</p>
+          </section>
+          <section class="manual-section" id="revision">
+            <h2>What's new in version 1.2.0</h2>
+            <p>This draft updates the 1.1.0 manual against the supplied system implementation reviewed on <b>7 December 2026</b>. It does not certify a particular application release. Earlier editions remain available: <a href="../v1.0.0/index.html">version 1.0.0</a> and <a href="../v1.1.0/index.html">version 1.1.0</a>.</p>
+            <ul>
+              <li><a href="#in-transit"><b>In Transit</b></a> is now an asset status for stock that has left its source but has no qualifying arrival yet. Asset status and movement progress are separate.</li>
+              <li><a href="#handheld-checkout"><b>Checkout on the handheld</b></a> scans a valid PO/CO and its assets, submits a Dispatch observation and waits for central confirmation. The <a href="#checkout-rule">approved checkout Processing rule</a> can include both Checkout PC and Handheld Scanner sources. There is no separate per-transaction human approval screen in this workflow.</li>
+              <li><a href="#stocktake"><b>Rack Stock Take</b></a> now accepts a scanned PO/CO QR code or a typed-and-verified code as well as selection from the existing list.</li>
+            </ul>
+            <div class="callout"><b>Screenshot evidence:</b> updated Assets and RFID Rules images are from 7 December 2026. Record identifiers and item details are masked in the updated Assets screenshots for public distribution. Other images are retained from 1.1.0 where useful. No new handheld screenshots were supplied: its changed screens have numbered capture placeholders, not simulated screenshots. Site settings and enabled rules still determine actual behavior.</div>
+          </section>
+          <section class="manual-section" id="start">
+            <h2>Start and sign in</h2>
+            <ol class="steps">
+              <li>Turn on the Main PC, Checkout PC, network equipment, gantries and handhelds. The Main PC Admin software and Checkout PC software normally start automatically after Windows starts.</li>
+              <li>Open the Admin web address on the Main PC and the checkout address on the Checkout PC. The default web address on each PC is <code>http://localhost:8080</code>; your site addresses may differ.</li>
+              <li>If the Admin software is still inaccessible after startup, double-click <code>start-sick-p4-warehouse-track-and-trace.bat</code> on the Main PC desktop. If checkout is inaccessible, double-click <code>start-sick-p4-rfid-checkout.bat</code> on the Checkout PC desktop. Allow startup to finish and refresh the browser. Ask support if the shortcut is missing or the app remains unavailable.</li>
+              <li>On Admin web, sign in with the account supplied by the site. Where available, <b>Continue as Viewer</b> opens the restricted Viewer experience. Use the profile menu to manage your own preferences or password and sign out.</li>
+              <li>Check network, device and reader status before handling assets. Record the actual site URLs with your administrator; <code>localhost</code> refers only to the computer running the browser.</li>
+            </ol>
+          </section>
+
+          <section class="manual-section" id="roles">
+            <h2>Admin and Viewer</h2>
+            <p><b>Viewer</b> is normally read-only. Use Dashboard, Scan Histories, Asset Movements, Alerts, Assets, Devices, Locations and Log Viewer to find and inspect information. Viewers can maintain their own profile and preferences but cannot create or edit warehouse records, resolve alerts, close movements, export data or change system configuration under the standard Viewer role.</p>
+            <p><b>Admin</b> can use the operational views and, where permitted, create, edit, delete, export, resolve or configure records. RFID Rules, Alert Rules, export and system Settings are management functions and may not appear in Viewer navigation. An optional Operator role or customized permissions can differ; a hidden button or forbidden page means the current account lacks that permission.</p>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/admin/dashboard_1.png" alt="Admin dashboard and navigation" loading="lazy" /><figcaption>Admin dashboard. Navigation can be collapsed to icons.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/viewer/dashboard_1.png" alt="Viewer dashboard and restricted navigation" loading="lazy" /><figcaption>Viewer dashboard and read-only navigation.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="overview">
+            <h2>How the system works</h2>
+            <p>The Main PC keeps the central asset, location, rack, device, rule, movement and scan records. Gantries detect tagged assets and direction as they pass; the checkout reader identifies assets for a PO/CO; the handheld reads rack QR codes, PO/CO QR codes and asset RFID tags. The handheld submits Stock Take and Checkout observations through its local outbox and MQTT. The Checkout PC submits its central checkout transaction through the Admin HTTP API; its MQTT indicator does not confirm that transaction.</p>
+            <p>The central system checks device identity, tag ownership, location, direction, current asset status and enabled rules before recording scan evidence or changing an asset. A scan is evidence, not automatically a successful business update. Check <b>Scan Histories</b>, <b>Asset Movements</b>, <b>Alerts</b> and the asset detail for the actual result.</p>
+            <ul><li><b>Asset:</b> the tracked item and its RFID tag, PO/CO, material, serial or batch/lot, location, rack and status.</li><li><b>Location:</b> an area such as Receiving/Dispatch, Warehouse 1 or Warehouse 2. A rack belongs to a location.</li><li><b>PO/CO:</b> the order or shipment reference shared by related assets. One PO/CO can contain multiple assets.</li><li><b>RFID rule:</b> an administrator-controlled condition and effect. Actual behavior depends on enabled rules and trusted device configuration.</li></ul>
+            <h3>System architecture</h3>
+            <p>The hardware overview shows the Main PC and printer in the receiving area, the Checkout PC and reader in the dispatch area, the handheld, and the warehouse gantries connected through the internal network. The gantries use RFID readers and LiDAR to observe tagged assets and their direction.</p>
+            <figure class="figure"><img src="assets/images/current/hardware-architecture.png" alt="Hardware architecture showing the receiving and dispatch workstations, network, handheld, printers and warehouse gantries" loading="lazy" /><figcaption>Hardware overview. Browser addresses in the diagram are illustrative; see Start and sign in for the default address. <a href="assets/images/current/hardware-architecture.png" target="_blank" rel="noopener">Open full size</a></figcaption></figure>
+            <p>The software overview shows how the handheld, gantry and dispatch applications send observations or checkout transactions to the central Asset Tracking System. The Admin web application manages and displays the central records; operators use the handheld and checkout applications for their respective tasks.</p>
+            <figure class="figure"><img src="assets/images/current/software-architecture.png" alt="Software architecture showing the handheld, gantry and dispatch applications connected to the Asset Tracking System" loading="lazy" /><figcaption>Software overview and application interactions. <a href="assets/images/current/software-architecture.png" target="_blank" rel="noopener">Open full size</a></figcaption></figure>
+          </section>
+
+          <section class="manual-section" id="movements">
+            <h2>Follow an asset through the site</h2>
+            <ol class="steps">
+              <li><b>Receive:</b> create or import the asset, associate its PO/CO and unique RFID tag, and place the physical label on the correct item. A newly received asset is normally <b>Received</b>.</li>
+              <li><b>Move into a warehouse:</b> carry the tagged asset through the correct gantry. The gantry reports its direction and tags. A valid entry at a warehouse records the observed location and normally changes the asset to <b>In Storage</b>. Follow the route and rules configured for your site.</li>
+              <li><b>Place on a rack:</b> use handheld <b>Rack Stock Take</b>, confirm the rack QR code, select the PO/CO, scan its assets and submit. The rack supplies the trusted location. Wait for the central response and verify the rack and location in Admin web.</li>
+              <li><b>Transfer:</b> a supported gantry exit changes Received or In Storage stock to <b>In Transit</b>, can open an unfinished movement and clears the old rack. A valid arrival at another warehouse, or a supported handheld rack observation, records the destination and completes the movement. A return through the original location can be shown as <b>Returned</b>. A rack change within a warehouse can appear as <b>Rack transfer</b>.</li>
+              <li><b>Prepare dispatch:</b> bring the items to the approved checkout location. Select their PO/CO on the Checkout PC or handheld <b>Checkout</b> and scan the intended items. With a matching enabled checkout Processing rule and successful central processing, scanned assets become <b>Ready for Dispatch</b>; this is not yet final dispatch.</li>
+              <li><b>Leave the site:</b> pass staged assets through the dispatch gantry in the exit direction. With an enabled matching final-dispatch rule and the required context, the central system records <b>Dispatched</b>. Do not assume a checkout confirmation alone has dispatched the item.</li>
+            </ol>
+            <h3>Example: storage movement</h3>
+            <p>For a tagged asset moving from Receiving/Dispatch (<b>R1</b>) to Warehouse 1 or 2 (<b>W1/W2</b>), the operator passes through the R1 gantry and then the destination warehouse gantry. The central system records the observations and, when valid, updates the warehouse location and completes the movement. At the rack, confirm its QR code and submit the asset with the handheld; verify the resulting location and rack in Admin web.</p>
+            <figure class="figure"><img src="assets/images/current/storage-workflow.png" alt="Storage example from R1 gantry through a warehouse gantry to handheld rack stock take" loading="lazy" /><figcaption>Storage example: R1 gantry → W1/W2 gantry → handheld and rack. <a href="assets/images/current/storage-workflow.png" target="_blank" rel="noopener">Open full size</a></figcaption></figure>
+            <h3>Example: dispatch movement</h3>
+            <p>For an outbound asset, the operator moves it through the W1/W2 gantry and into the R1 receiving/dispatch area. Before a qualifying arrival, ordinary stock is <b>In Transit</b>. On the Checkout PC or handheld Checkout, select the PO/CO, scan and successfully confirm the eligible asset; it becomes <b>Ready for Dispatch</b>. After it passes through the R1 gantry in the exit direction, a valid final-dispatch rule can record <b>Dispatched</b>. Check the central result at each stage.</p>
+            <figure class="figure"><img src="assets/images/current/dispatch-workflow.png" alt="Dispatch example from a warehouse gantry through R1, checkout workstation and R1 exit to dispatch" loading="lazy" /><figcaption>Retained 1.1.0 illustration: W1/W2 gantry → R1 gantry → checkout → R1 exit. In 1.2.0, handheld Checkout is an alternative to the pictured workstation; the final gantry step is unchanged. <a href="assets/images/current/dispatch-workflow.png" target="_blank" rel="noopener">Open full size</a></figcaption></figure>
+            <p>Movement categories include <b>Put-away</b>, <b>Rack transfer</b>, <b>Warehouse transfer</b>, <b>To dispatch area</b>, <b>Dispatch</b>, <b>Returned</b> and <b>Location update</b>. They describe what the system observed; the asset's current status and rack are separate fields.</p>
+            <p>An unfinished <b>movement</b> can show <b>In transit</b> until a later arrival is seen. If the configured timeout passes it becomes <b>Not seen</b> and an alert may be raised after the configured grace period. This does not change an <b>In Transit asset</b> into a new asset status. A valid later scan can complete an eligible timed-out movement as <b>Completed late</b>; its timeout remains visible. Ask an authorized user to <b>Close movement</b> only when the item was handled outside the readers and will not be seen again. Closing retains history and does not prove arrival, restore a rack or clear the asset's In Transit status.</p>
+            <p>Repeated reads are deduplicated. Unknown tags, conflicting ownership, invalid sources or routes, out-of-order events and failed rule checks require investigation; they are not proof that the asset moved. RFID rack-only reads do not move all assets in that rack. A dispatched asset is not automatically re-entered by later observations.</p>
+            <h3>Movement scenarios and expected results</h3>
+            <p>The cases below describe the current supported scan-driven behavior for recognized devices and managed locations. They assume the observation is valid and successfully processed. The recorded location is the last trusted observation, not a live GPS position; source, status, rules, configuration and timing still matter. Route-based flows can apply their own configured route and Movement rule.</p>
+            <div class="table-wrap"><table><thead><tr><th>Situation</th><th>Expected result and check</th></tr></thead><tbody>
+              <tr><td>Receiving / Dispatch → W1 or W2</td><td>A valid warehouse arrival can complete <b>Put-away</b>, update the warehouse location and set <b>In Storage</b>. The old rack is cleared if the location changes; a subsequent handheld stock take can assign the new rack.</td></tr>
+              <tr><td>Rack A → Rack B in the same warehouse</td><td>A valid handheld stock take with the new rack and selected PO/CO can update the rack and record <b>Rack transfer</b>. Confirm the backend result and new rack. A QR-only lookup does not move an asset.</td></tr>
+              <tr><td>W1 → W2 or W2 → W1</td><td>A gantry departure can open <b>In transit</b>; a valid arrival at the other warehouse, including a supported handheld rack observation, can complete <b>Warehouse transfer</b>. The destination location and any observed rack are recorded.</td></tr>
+              <tr><td>Warehouse → Receiving / Dispatch</td><td>A valid destination observation can complete <b>To dispatch area</b> and update location. Arrival alone is not final dispatch and does not replace checkout.</td></tr>
+              <tr><td>Received item sent directly to checkout</td><td>If checkout accepts the item's current status and its matching processing rule permits staging, a physically scanned eligible item can become <b>Ready for Dispatch</b> without first visiting a warehouse. Final dispatch still requires the appropriate outbound gantry observation.</td></tr>
+              <tr><td>Checkout PC: partial PO/CO</td><td>When workstation partial checkout is enabled, at least one valid expected asset must be detected. Only the valid scanned subset is staged; unscanned siblings stay unchanged. Unexpected, unknown, ambiguous or ineligible scanned items still block workstation submission.</td></tr>
+              <tr><td>Checkout PC: strict PO/CO</td><td>When workstation partial checkout is disabled, all expected assets must be detected and valid before confirmation. This workstation setting does not apply to handheld Checkout.</td></tr>
+              <tr><td>Handheld Checkout: scanned subset</td><td>Select a valid PO/CO and scan at least one matching, non-dispatched asset. Only staged rows are submitted; other-PO/CO, dispatched and unresolved tags are excluded with warnings, and unknown tags are ignored. There is no whole-order completeness switch. Central rules can still reject individual submitted assets; inspect the result.</td></tr>
+              <tr><td>Ready for Dispatch → R1 exit gantry</td><td>With a valid Dispatch EXIT observation, shipment context and an enabled matching final-dispatch rule, the item becomes <b>Dispatched</b> and the movement can be classified as <b>Dispatch</b>.</td></tr>
+              <tr><td>R1 exit before checkout or without a matching rule</td><td>Final dispatch is rejected; the asset must not be assumed dispatched. Check its current status, central rule, device location, direction and PO/CO context.</td></tr>
+              <tr><td>Exit then return to the same location</td><td>A valid later observation at the original location can complete the movement as <b>Returned</b>. The rack is not automatically restored merely because the asset returned; verify or perform a rack stock take.</td></tr>
+              <tr><td>Arrival without a captured departure</td><td>A valid observation at a new place can still update the asset and create a completed movement. The previous recorded location may be the source, but the departure device can be missing. Investigate the missing scan instead of inferring it happened.</td></tr>
+              <tr><td>No previous location or other location combination</td><td>A valid placement change that does not fit the warehouse/receiving categories may be shown as <b>Location update</b>. Inspect source, destination and scan history.</td></tr>
+              <tr><td>Departure but no qualifying arrival</td><td>The record stays <b>In transit</b> until timeout, then becomes <b>Not seen</b>; the configured grace controls when the timeout alert is raised. Find the item and inspect the reader path.</td></tr>
+              <tr><td>Arrival after timeout</td><td>An eligible late observation can complete the latest unfinished movement as <b>Completed late</b>. Timeout evidence remains; failed, cancelled or completed movements are not reopened as a late completion.</td></tr>
+              <tr><td>Movement manually closed</td><td>An authorized user can close an In transit or Not seen record that will not be observed again. It becomes <b>Closed</b>, preserving audit history; closing does not assert arrival, assign a destination or restore a rack.</td></tr>
+              <tr><td>Repeated tag reads or repeated event delivery</td><td>Physical duplicate reads within the configured window and repeated event IDs within the idempotency retention period are handled separately to avoid duplicate work. After event-ID retention expires, the same event ID may be processed as new.</td></tr>
+              <tr><td>Unknown tag, conflicting owner, untrusted device or out-of-order observation</td><td>The system may record a failed or unresolved outcome and raise an alert according to policy; it must not be treated as a successful asset move. Compare event time, source, tag assignment and device location.</td></tr>
+              <tr><td>Several assets of one PO/CO stored in different warehouses</td><td>Each asset keeps its own location. If the split-storage alert rule is enabled, the system can raise an alert for a PO/CO spread across warehouses; investigate rather than assuming the entire order is together.</td></tr>
+              <tr><td>Already Dispatched asset is observed again</td><td>Automatic observations do not normally re-enter the asset into inventory. Follow the site's authorized return/correction process instead of expecting a scan to reverse final dispatch.</td></tr>
+            </tbody></table></div>
+            <p>In <b>Asset Movements</b>, filter by PO/CO, tag, type, state or device and open a row. Check source/destination locations and devices, start, arrival, timeout and alert times, and the note. For an unresolved problem, compare the linked <b>Scan Histories</b> and <b>Alerts</b> with the physical item.</p>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/admin/asset-movements_1.png" alt="Asset movements, movement types, filters and states" loading="lazy" /><figcaption>Movement types, counts, filters and details.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/asset-movement-close-movement_1.png" alt="Close movement confirmation" loading="lazy" /><figcaption>Close an unfinished movement only after investigating it.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/asset-movement-wh-transfer_1.png" alt="Completed warehouse transfer observed by a handheld" loading="lazy" /><figcaption>Warehouse transfer with a handheld destination observation.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/asset-movement-return_1.png" alt="Returned movement completed at its original warehouse" loading="lazy" /><figcaption>Return to the original warehouse.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/asset-movement-to-dispatch-area_1.png" alt="Movement to the receiving and dispatch area" loading="lazy" /><figcaption>Movement from a warehouse to the dispatch area.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/asset-movement-timeout_1.png" alt="Movement timeout alert on scan history" loading="lazy" /><figcaption>Timeout alert linked to scan evidence.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/asset-movement-complete-late_1.png" alt="Warehouse transfer completed after timeout" loading="lazy" /><figcaption>Movement completed after its timeout.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="in-transit">
+            <h2>Understand the In Transit asset status</h2>
+            <p><b>In Transit</b> (<code>IN_TRANSIT</code>) means the item has left the source observation point but has not yet had a qualifying arrival or checkout processed. It is not a destination, a rack assignment or proof that the item is lost.</p>
+            <div class="table-wrap"><table><thead><tr><th>Observation or action</th><th>Asset result in supported scan-driven tracking</th></tr></thead><tbody>
+              <tr><td>Gantry EXIT for Received or In Storage stock</td><td>Changes the asset to <b>In Transit</b> and clears its rack. The recorded location remains the departure observation location, not the destination. A later exit while already In Transit does not restore storage.</td></tr>
+              <tr><td>Valid warehouse ENTRY or rack Stock Take</td><td>Sets <b>In Storage</b> and the observed warehouse location. Stock Take can assign the confirmed rack. A gantry arrival cannot identify the rack by itself.</td></tr>
+              <tr><td>Valid arrival in the Operation Area / Receiving-Dispatch</td><td>Clears In Transit by restoring the pre-departure Received or In Storage status recorded on the open movement; without usable departure status it falls back to In Storage. Arrival alone does not mean Ready for Dispatch.</td></tr>
+              <tr><td>Successful Checkout PC or handheld Checkout</td><td>With an enabled matching staging rule, scanned assets become <b>Ready for Dispatch</b> at the trusted checkout location and their rack is cleared. It can complete an eligible unfinished movement without an earlier destination gantry read.</td></tr>
+              <tr><td>Gantry passage after staging</td><td>Ready for Dispatch assets retain that status on exit rather than becoming In Transit. A matching guarded final-dispatch EXIT at Receiving/Dispatch sets <b>Dispatched</b>.</td></tr>
+              <tr><td>Timeout or manual Close movement</td><td>Changes movement progress, not physical placement or asset status. An In Transit asset remains In Transit until a qualifying observation or authorized asset correction.</td></tr>
+            </tbody></table></div>
+            <h3>Find and investigate in-transit stock</h3>
+            <ol class="steps"><li>In <b>Assets</b>, set <b>Asset Status</b> to <b>In Transit</b> and choose <b>Refresh</b>. Narrow by PO/CO, tag or material where needed.</li><li>Open <b>Asset Details</b> and <b>Scan Histories</b>. Compare the latest scan time, Exit direction and reporting gantry with the unfinished movement's source, timeout and destination evidence.</li><li>Locate the item physically. If it arrived, confirm it through the approved destination reader, rack Stock Take or checkout workflow. Do not assign a destination solely because an old location is still displayed.</li><li>If a movement was closed administratively, inspect the asset separately. Any necessary manual status/location correction requires authorization and is not RFID evidence.</li></ol>
+            <div class="callout"><b>Two different fields:</b> Assets shows the item's lifecycle status (<b>In Transit</b>). Asset Movements shows progress (<b>In transit</b>, <b>Not seen</b>, <b>Completed late</b>, <b>Closed</b>). A timeout or closed movement does not prove arrival.</div>
+          </section>
+
+          <section class="manual-section" id="dashboard">
+            <h2>Dashboard</h2>
+            <p>Both Admin and Viewer can use the dashboard when granted access. Choose <b>Auto Refresh</b> or <b>Refresh</b>. Read the counts for on-site assets, active devices, locations, racks and unresolved alerts. The charts show asset location and status, devices and racks by location, recent scan volume and recent scans. Dispatched assets are excluded from on-site inventory charts.</p>
+            <p>Use the sidebar for the detailed record. The notification indicator points to alerts; a count or green device badge alone does not confirm the intended asset was processed.</p>
+          </section>
+
+          <section class="manual-section" id="assets">
+            <h2>Assets</h2>
+            <p>Filter by tag, serial number, batch/lot, PO/CO, material, location, rack or status; select <b>Refresh</b>. Open the eye/detail action to inspect the record and scan history. Viewer can inspect but cannot change records.</p>
+            <ol class="steps"><li><b>Admin, create:</b> choose <b>New</b> or <b>Create by PO/CO</b>; enter the requested item and shipment data, quantity, location and status. Check the unique tag and serial details, then save. For several items, review each created asset and its RFID label.</li><li><b>Admin, edit:</b> use the pencil action, change permitted fields, check location and rack consistency, and save. Use the printer action for an assigned RFID label and verify the correct physical item receives it.</li><li><b>Admin, delete:</b> select the row or permitted bulk selection, choose delete, review the confirmation and confirm only after checking dependencies and site policy. A rejected delete is not a successful deletion.</li><li><b>Admin, clear PO/CO records:</b> this is a destructive cleanup, not routine checkout. Review its scope and confirmation carefully; use it only under the site's approved retention procedure.</li></ol>
+            <p>Manual changes to location, rack or status bypass RFID rules and are recorded in the asset audit metadata. Use them only for authorized corrections; they are not evidence that a gantry or handheld saw the item. Search and detail views may display image, material description, serial, optional batch/lot, quantity and scan history. Missing optional data is not the same as a failed scan. Use <b>Export CSV</b> only if the account has export permission.</p>
+            <p>An In Transit item has no storage-rack placement. The current asset-edit policy clears its existing rack when changing into In Transit and rejects assigning a new rack to an in-transit item. Correct status and placement through the approved workflow rather than combining In Transit with a destination rack.</p>
+            <p><b>New in 1.2.0:</b> In Transit appears in the status filter, asset row and asset detail. Read <a href="#in-transit">its transition and recovery guidance</a> before interpreting the location. The supplied example detail has an empty Location while the list still displays Warehouse 2; the older scan shows an In storage check state. These screenshots are evidence of the UI and recorded history, not a guarantee that every view or older scan carries the current asset status. Use the latest trusted scan and movement together.</p>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/updates-20261207/admin/assets_1.png" alt="Updated Admin Assets list with yellow In Transit status badges" loading="lazy" /><figcaption>7 December 2026: Assets list, filters and In Transit status alongside In Storage, Ready for Dispatch and Dispatched.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/viewer/assets_1.png" alt="Viewer asset list" loading="lazy" /><figcaption>Viewer asset list without management actions.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/updates-20261207/admin/assets_2.png" alt="Updated Asset Details showing In Transit status and empty rack" loading="lazy" /><figcaption>7 December 2026: In Transit asset detail. Empty placement fields are not proof of arrival.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/updates-20261207/admin/assets_3.png" alt="Asset Scan Histories showing a Warehouse 2 Exit observation" loading="lazy" /><figcaption>7 December 2026: scan evidence shows the departure gantry, direction and time. The historical check state is separate from the current asset status.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/assets_5.png" alt="Edit an asset and review its location, rack and status" loading="lazy" /><figcaption>Manual asset edits bypass RFID rules.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/assets_2.png" alt="Print an asset RFID tag" loading="lazy" /><figcaption>Choose a printer and verify the tag before printing.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/assets_6.png" alt="Asset deletion blocked by scan history" loading="lazy" /><figcaption>Existing scan history can prevent deletion.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="locations">
+            <h2>Locations and racks</h2>
+            <p>Open <b>Locations</b> to see counts of assets, racks, devices and scans. Filter by name and open a location or its rack list. Viewer may inspect these records. Admin can use <b>New</b>, edit and delete controls where permitted; review dependencies before confirming a deletion.</p>
+            <h3>Create a location</h3>
+            <ol class="steps"><li>Agree the physical area, role and zone code with the site administrator. In <b>Locations</b>, choose <b>New</b>.</li><li>Enter the required <b>Name</b>; choose a clear label operators can recognize.</li><li>Enter the approved <b>Zone Code</b>, such as R1, W1 or W2, and choose <b>Location Role</b>: Receiving / Dispatch or Warehouse. These fields describe the location's operational role; they are not the database Location ID shown in details.</li><li>Add optional <b>Route Notes</b> for people, then choose <b>Save</b>. Open the saved detail to verify the generated Location ID, code and role.</li><li>Create racks under the correct warehouse, assign fixed devices to their actual locations, and configure the corresponding device applications. Coordinate new codes or routes with engineering: saving a location alone does not configure a gantry, create a rule or automatically authorize every route.</li></ol>
+            <p>Zone code and role influence movement interpretation. In the baseline, R1 represents Receiving/Dispatch and W1/W2 are warehouses. Route-based validation uses the configured zone graph, whose baseline denies unlisted routes; do not reuse a zone code for a different area or assume display names configure routing. Route Notes are descriptive, not executable rules.</p>
+            <p>Inside a warehouse's rack list, create or edit the rack, confirm its parent location and unique identifier, and save. If needed, use <b>Generate QR Code</b>, save, and download or print the site's approved rack QR label; affix it to the correct physical rack. View its assigned assets before changing or deleting it. A handheld stock take uses the scanned rack's location, not an assumed location from the screen.</p>
+            <p>To add a rack, open the warehouse's racks, choose <b>Add rack</b>, enter its <b>Name</b>, optionally enable <b>Generate QR code after saving</b>, and save. Download the generated QR image and label the physical rack. <b>Import racks</b> is available to authorized users; review the target warehouse and import result. The application blocks deleting a location with active assets, devices or racks; resolve dependencies according to site policy, not by deleting needed history.</p>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/admin/locations_1.png" alt="Locations list with counts and administration actions" loading="lazy" /><figcaption>Locations and related record counts.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/locations_4.png" alt="Edit a rack and generate its QR code" loading="lazy" /><figcaption>Edit a rack and generate its QR code.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/locations_8.png" alt="Location form with name, zone code, location role and route notes" loading="lazy" /><figcaption>Location fields are the same when creating or editing.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/locations_6.png" alt="Add rack form with name and QR generation" loading="lazy" /><figcaption>Add a rack under the selected warehouse.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="devices">
+            <h2>Devices</h2>
+            <p>Search or filter the device list and open details to check type, assigned location, health and connection information. Admin uses <b>New</b>, edit or delete as permitted; choose the correct device type and location and enter the site-approved connection settings. Do not copy another station's IP address or credentials.</p>
+            <h3>Create and commission a device</h3>
+            <ol class="steps"><li>In <b>Devices</b>, choose <b>New</b>. Enter a meaningful <b>Name</b> and select the actual <b>Type</b>: Handheld Scanner, RFID Reader, Gantry Reader, Workstation PC, Printer or Other.</li><li>Select the fixed device's physical <b>Location</b>. A handheld can be left without a fixed location; for a stock take the confirmed rack supplies its location. Fixed RFID producers require a valid configured location for trusted processing.</li><li>Enter at least one device identifier: <b>Serial Number</b>, <b>MAC Address</b> or <b>IMEI Number</b>. Use the identifier assigned to that device, not another device's value.</li><li>Where available, enter or generate a <b>Device Login Password</b> for that device's central authentication. Supply the matching device identifier and password securely to the gantry, handheld or checkout app. This is separate from the human Settings login. When editing, leaving the device password blank preserves the existing one.</li><li>Where the form offers <b>Observe device connection</b>, enable it if network monitoring is required, enter the reachable <b>IP Address</b> and set <b>Connection check interval (ms)</b>. For supported readers or printers, enter their port and type-specific settings. Save and open the device detail to verify its generated ID, location and monitoring state.</li><li>Configure the physical app/reader using its site-specific settings. Add the new source device to the relevant RFID rule or create an appropriate rule; assign it as a destination where needed. Perform an approved scan and check Scan Histories, the asset and movement result. A device record alone does not configure a reader or make an RFID rule apply.</li></ol>
+            <div class="table-wrap"><table><thead><tr><th>Device input</th><th>Meaning</th></tr></thead><tbody>
+              <tr><td>Name / Type / Location</td><td>Operator-facing label, actual device category and physical location. Type determines which connection fields and RFID capabilities are available.</td></tr>
+              <tr><td>Serial Number / MAC Address / IMEI Number</td><td>Device identifiers; at least one is required. They are distinct from the generated central Device ID.</td></tr>
+              <tr><td>Device Login Password / Generate Password</td><td>Credential used by supported device integrations for central login. Enter at least 8 characters or generate one; store and transfer it securely.</td></tr>
+              <tr><td>Observe device connection / Connection check interval (ms)</td><td>Enables periodic reachability checks and sets their interval. The permitted interval is 1,000 to 86,400,000 ms; Disabled means monitoring is off, not necessarily that the device is offline.</td></tr>
+              <tr><td>IP Address / Port</td><td>Network address for the monitored device and, where shown, reader or printer port. Use the approved IP plan.</td></tr>
+              <tr><td>Printer Model</td><td>Supported printer model used for printing. Select the actual model for a Printer device.</td></tr>
+              <tr><td>Trigger Command / Auto Stop / Stop Delay / Stop Command</td><td>For a supported RFID Reader, configure the start command and optional automatic stop, its delay in seconds and stop command to match the reader protocol.</td></tr>
+            </tbody></table></div>
+            <p>A device referenced by other records may be protected from deletion. Fix the dependency rather than assuming it was removed. A reported online state is only one part of readiness: also check the reader, broker, central service and recent scan evidence.</p>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/admin/devices_1.png" alt="Device list and health" loading="lazy" /><figcaption>Devices and connection state.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/devices_9.png" alt="New handheld device form" loading="lazy" /><figcaption>Create a device with its identifiers and login settings.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/devices_3.png" alt="Gantry device settings and connection monitoring" loading="lazy" /><figcaption>Gantry device example with connection monitoring.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/devices_2.png" alt="Printer device settings" loading="lazy" /><figcaption>Printer device example with model and port.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="rules">
+            <h2>RFID and alert rules</h2>
+            <p><b>Admin only:</b> RFID Rules determine when a physical observation matches and what it changes. Open a rule for its details; use <b>New</b>, edit or delete only after reviewing the affected devices and routes. Save the form and correct validation errors before proceeding.</p>
+            <p>A <b>movement</b> rule can describe source and destination, direction, allowed operation, status, timeout and completion effects. A <b>processing</b> rule can keep or change status, use or clear a scanned location, and keep, assign or clear a rack. Assigning a rack also assigns its location; changing location clears a stale rack. Handheld completion of a configured movement is conditional on its enabled rule. Edits to a rule do not retroactively rewrite the snapshot of an already-started movement.</p>
+            <p>Final <b>Dispatched</b> processing is restricted to an eligible <b>Ready for Dispatch</b> asset observed on the receiving/dispatch gantry in the exit direction with the required dispatch context and an enabled matching rule. Configure and test rules with an authorized technician, not by trial on live inventory.</p>
+            <h3>How rules are applied</h3>
+            <p>A rule is attached to one or more <b>Source Devices</b>. Only enabled rules for the reporting device are candidates. The central system examines the observation, trusted device/location, asset status and rule conditions. More-specific matching can take precedence over a broader rule; avoid overlapping rules with conflicting effects and test the actual event. A producer may omit an operation, so do not rely on an operation selector alone to isolate a rule without checking the events the device emits.</p>
+            <p>The current system also supports <b>scan-driven tracking</b>: supported gantry ENTRY/EXIT, handheld rack stock-take and checkout observations at managed locations follow the central scan-driven path. In that path, movement and placement are derived from the observation; a configured Movement rule is not a universal replacement for those decisions. Matching processing rules are still important for checkout staging and final dispatch. Other route-based flows may use the Movement rule and its saved completion snapshot. Verify the path, actual scan result and asset state rather than assuming a rule alone controls every scan.</p>
+            <h3>Create a rule for a custom requirement</h3>
+            <ol class="steps"><li>First create and commission the location and devices. Identify the source device, real location, emitted direction/operation, current asset states, PO/CO or rack requirement, and the intended result.</li><li>In <b>RFID Rules</b>, choose <b>New</b>, enter a distinct <b>Rule Name</b>, choose <b>Processing</b> or <b>Movement</b>, and select the source devices. The form excludes printers; select actual RFID observation producers.</li><li>Fill the conditions and effects described below. Keep the scope as narrow as the operational requirement allows. Use <b>Enabled</b> only when the rule is ready for its intended environment.</li><li>Choose <b>Save</b>. The form stays open if the backend rejects the rule; read and correct the error. Review the saved rule's summary and source/destination devices.</li><li>With an approved test asset and the actual device, test the matching and non-matching cases. Inspect Scan Histories, Alerts, Asset Movements and the asset's status/location/rack. Do not validate a new rule by changing live production inventory.</li></ol>
+            <h3>Processing rule inputs</h3>
+            <div class="table-wrap"><table><thead><tr><th>Input</th><th>Meaning and use</th></tr></thead><tbody>
+              <tr><td>Rule Name / Rule Type / Enabled</td><td>Human-readable purpose, Processing versus Movement, and whether the rule can match new observations. Disabling does not undo past updates.</td></tr>
+              <tr><td>Source Devices</td><td>Registered RFID-producing devices to which this rule applies. A new device must be explicitly added to an appropriate existing rule or included in a new one.</td></tr>
+              <tr><td>Target Asset Status</td><td>Status effect for a matching processing rule, or <b>Keep current status</b>. Choose an appropriate allowed status; final Dispatched has additional safety restrictions.</td></tr>
+              <tr><td>Operation / Direction</td><td>Optional event context, such as Dispatch and gantry ENTRY/EXIT, used to narrow a match. Direction controls appear for supported gantry sources. Confirm that the real producer emits the expected context.</td></tr>
+              <tr><td>Current Asset Statuses</td><td>Allowed starting statuses. An empty selection does not restrict matching by status; select the intended states to avoid an overly broad rule.</td></tr>
+              <tr><td>Require PO/CO / Require Rack ID</td><td>Require shipment context or a resolved rack for the rule to match. Selecting a scanned rack effect also requires rack context.</td></tr>
+              <tr><td>Asset location</td><td>Keep, use the trusted scanned location, or clear. Clearing location is restricted to final-dispatch rules and also clears the rack.</td></tr>
+              <tr><td>Asset rack</td><td>Keep if location is unchanged, use the scanned rack, or clear. A scanned rack is available for handheld-only sources; assigning it also assigns its location. A location change clears an incompatible old rack.</td></tr>
+            </tbody></table></div>
+            <h3>Movement rule inputs</h3>
+            <div class="table-wrap"><table><thead><tr><th>Input</th><th>Meaning and use</th></tr></thead><tbody>
+              <tr><td>Source Devices / Destination Device</td><td>Devices associated with the starting and expected destination observations. A destination device is required for this form; its registered location matters.</td></tr>
+              <tr><td>Origin / Destination Operation and Direction</td><td>Optional context expected at each end. Direction fields appear when supported devices are selected; ENTRY/EXIT describes the event's physical direction, not a status.</td></tr>
+              <tr><td>Eligible Asset Statuses</td><td>Allowed starting asset states. Leave empty only when all supported starting statuses are intended.</td></tr>
+              <tr><td>Timeout / Alert Grace (seconds)</td><td>For a movement started under this rule, time until overdue and the additional alert delay. Both form values must be positive.</td></tr>
+              <tr><td>Completion Status</td><td>Status on eligible completion or <b>Keep current status</b>. Movement rules cannot finish as Dispatched or In Transit; both are excluded from the completion selector. Final dispatch requires guarded Processing, and a completed movement represents arrival.</td></tr>
+              <tr><td>Assign destination location / Clear rack on completion</td><td>Whether rule-based completion assigns the destination and clears the old rack. Ensure a rack is not retained against a different location.</td></tr>
+              <tr><td>Allow handheld completion at destination warehouse</td><td>For an eligible rule-based movement, a supported handheld read at the destination location can complete it when enabled. Destination location and route checks remain; it is not permission for any handheld anywhere to complete a movement.</td></tr>
+            </tbody></table></div>
+            <h3>Examples for new assignments</h3>
+            <ul><li><b>New checkout workstation:</b> register it as a Workstation PC in Receiving/Dispatch, configure its identifier and matching technical password, location, reader and broker. Add it to the approved checkout <b>Processing</b> rule or create an equivalent rule for <b>Dispatch</b> with intended current statuses, required PO/CO and target <b>Ready for Dispatch</b>. Verify the checkout app's accepted-status and partial-checkout configuration separately.</li><li><b>New dispatch gantry:</b> register a Gantry Reader at the Receiving/Dispatch location and configure its application identity, direction and credentials. A final-dispatch <b>Processing</b> rule must use that gantry as source, operation <b>Dispatch</b>, direction <b>EXIT</b>, target <b>Dispatched</b>, and only <b>Ready for Dispatch</b> as its allowed current status. Runtime also requires shipment context. The backend rejects unsafe final-dispatch rule combinations.</li><li><b>New warehouse gantry or route:</b> register the gantry at its actual warehouse and coordinate its zone and route graph. For a route-based Movement rule, choose the source(s), destination device and the actual operation/direction at each end, set eligible statuses, timeout and completion effects, then test. For supported scan-driven passages, validate the observed movement separately; adding a rule alone does not force that path to use its completion settings.</li><li><b>Handheld rack operation:</b> register a Handheld Scanner and use the correct device identity. A Processing rule using a scanned rack must have handheld-only sources and a resolved rack. Confirm the rack's owning location and verify the backend's response; a rack label alone does not move its contents.</li></ul>
+            <p>Alert Rules control configured business warnings such as PO/CO validation. Create, edit, enable or disable the required rule, review its conditions, save, then verify using an approved test. Rule availability and the wording on screen depend on permissions and configuration.</p>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/admin/rfid-rules_4.png" alt="New RFID processing rule form from the previous edition" loading="lazy" /><figcaption>Retained 1.1.0 New Processing form. Use the updated checkout example below for the new shared sources and In Transit state.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/rfid-rules_5.png" alt="New RFID movement rule form from the previous edition" loading="lazy" /><figcaption>Retained 1.1.0 New Movement form. In the current form, Completion Status excludes In Transit and Dispatched.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="checkout-rule">
+            <h2>Admin: enable Checkout PC and handheld Checkout</h2>
+            <p>Central acceptance is automatic, based on device registration, trusted location, PO/CO, asset state and enabled RFID rules. <b>Admin approves the configuration, not each transaction through an approval inbox.</b> The handheld's Waiting for confirmation means it is awaiting the central operation result.</p>
+            <ol class="steps">
+              <li>Register and commission the handheld as <b>Handheld Scanner</b> in <b>Devices</b>, using its own identity and device credentials. Check the Admin API and MQTT connections, outgoing observation topic and incoming handheld-result topic.</li>
+              <li>In <b>RFID Rules</b>, edit the approved checkout staging rule or create an equivalent <b>Processing</b> rule. The supplied example is named <b>Checkout stages outbound dispatch</b>; names can differ at your site.</li>
+              <li>Add each authorized <b>Checkout PC</b> and <b>Handheld Scanner</b> to <b>Source Devices</b>. Adding the handheld device alone does not make a rule match it.</li>
+              <li>Set the staging conditions and effects shown below. Do not require a rack for Checkout: the handheld submits without a rack. Keep the final-dispatch gantry rule separate.</li>
+              <li>Save and inspect the enabled rule summary. Test one approved asset from each intended starting state on both device types. Confirm the central asset status, location, cleared rack and scan result; test a wrong PO/CO and a disabled or non-matching rule as rejection cases.</li>
+            </ol>
+            <div class="table-wrap"><table><thead><tr><th>Checkout staging field</th><th>Supplied 7 December configuration and meaning</th></tr></thead><tbody>
+              <tr><td>Rule Type / Enabled</td><td><b>Processing</b> / enabled. Disabled rules do not authorize new checkout observations.</td></tr>
+              <tr><td>Source Devices</td><td><b>Checkout PC</b> and <b>Handheld Scanner</b>. Select actual registered device records, not a generic device type.</td></tr>
+              <tr><td>Target Asset Status</td><td><b>Ready for Dispatch</b>. Checkout stages stock; it does not set Dispatched.</td></tr>
+              <tr><td>Operation / Direction</td><td><b>Dispatch</b> (outbound staging or checkout), with no gantry direction restriction for these sources. The form shows Direction only for supported gantry sources.</td></tr>
+              <tr><td>Current Asset Statuses</td><td><b>Received</b>, <b>In Storage</b>, <b>In Transit</b>, <b>Ready for Dispatch</b>. These are the supplied rule's allowed states, not a promise that every workstation accepts them locally.</td></tr>
+              <tr><td>Require PO/CO / Require Rack ID</td><td>PO/CO enabled; Rack ID disabled. The selected PO/CO must match the scanned asset. A rack requirement cannot match the normal handheld Checkout event.</td></tr>
+              <tr><td>Asset location / Asset rack</td><td><b>Use scanned location</b> / <b>Clear rack</b>. Scan-driven checkout uses the trusted location and clears the rack; stale rack placement must not follow an outbound item.</td></tr>
+            </tbody></table></div>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/updates-20261207/admin/rfid-rules_1.png" alt="Updated RFID Rules list with shared Checkout PC and Handheld Scanner staging rule and separate dispatch gantry rule" loading="lazy" /><figcaption>7 December 2026: shared checkout staging and separate final-dispatch rules.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/updates-20261207/admin/rfid-rules_2.png" alt="Updated checkout Processing rule edit panel with both sources, In Transit starting status, Require PO/CO and cleared rack" loading="lazy" /><figcaption>7 December 2026: edit the shared checkout rule. The collapsed +1 current-status chip is Ready for Dispatch, as shown in the list summary.</figcaption></figure>
+            </div>
+            <h3>Keep final dispatch separate</h3>
+            <p>The supplied <b>Dispatch gantry finalizes outbound dispatch</b> rule uses the dispatch gantry, <b>EXIT</b>, operation <b>Dispatch</b>, current status <b>Ready for Dispatch</b> and target <b>Dispatched</b>. Although its summary says No extra requirements, runtime still guards final dispatch by the receiving/dispatch location, eligible status and dispatch context. A handheld cannot replace that final gantry observation.</p>
+            <h3>Check local workstation acceptance as well</h3>
+            <p>The current Checkout PC default accepted states are <b>In Storage</b> and <b>In Transit</b>; an approved environment override can change them. Received and Ready for Dispatch in the central staging rule do not by themselves enable those states in the workstation. The workstation's partial/strict policy is also local to that app. Handheld Checkout instead submits its scanned matching non-dispatched subset; the central staging rule decides whether each submitted asset is accepted.</p>
+          </section>
+
+          <section class="manual-section" id="monitoring">
+            <h2>Scan histories, movements and alerts</h2>
+            <p>Use <b>Scan Histories</b> to filter by tag, asset, device, location, result or time and open the detail for the observation and reason. Use <b>Asset Movements</b> for the movement lifecycle; filter by PO/CO, type, state, direction, location or device, and select the eye icon for its details. These pages show related but different records.</p>
+            <p>Open <b>Alerts</b> or the header notification to review unresolved issues. Read the cause and linked asset, scan or movement, physically investigate and correct the cause. An authorized Admin can resolve an alert with the requested information; do not resolve it merely to hide the warning. Viewer can inspect alerts without resolving them.</p>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/admin/scan-histories_1.png" alt="Scan history list" loading="lazy" /><figcaption>Scan Histories shows individual observations.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/alerts_1.png" alt="Alerts list" loading="lazy" /><figcaption>Alerts show issues needing investigation.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="settings">
+            <h2>Settings, logs and data</h2>
+            <p><b>Admin:</b> Settings contains the available General, movement validation, RFID tag and data-retention options. Change only values approved for the site, save, and verify the result. Movement timeout and alert grace affect when a movement is marked not seen and when its alert appears. Retention and deletion settings affect history; verify policy and backups first.</p>
+            <p>Open <b>Settings</b>, select a category, edit its fields, and choose that category's <b>Save</b>. Confirm the success message or correct a validation error. These are system settings; coordinate changes with operations and test them on approved test data.</p>
+            <h3>General and RFID Tag</h3>
+            <div class="table-wrap"><table><thead><tr><th>Setting</th><th>Meaning and use</th></tr></thead><tbody>
+              <tr><td>Language</td><td>Default Admin interface language. Select English or Chinese.</td></tr>
+              <tr><td>Timezone</td><td>Default timezone used for system date and time displays. Choose the site's timezone before comparing scan times.</td></tr>
+              <tr><td>Date Format / Time Format</td><td>How dates and times are displayed. Select a listed format or enter an appropriate custom format; this does not change when a physical scan happened.</td></tr>
+              <tr><td>Generated Tag ID Length</td><td>Number of hexadecimal characters generated for a new RFID tag ID. Choose 16, 24 or 32, or Custom with a whole number of at least 8. Check tag/printer compatibility before changing; the setting is for new generated IDs, not a bulk rewrite of existing tags.</td></tr>
+            </tbody></table></div>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/admin/general-settings_1.png" alt="Admin General settings for language, timezone and date and time formats" loading="lazy" /><figcaption>General settings.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/rfid-tag-settings_1.png" alt="Admin RFID Tag generated ID length settings" loading="lazy" /><figcaption>RFID Tag ID length settings.</figcaption></figure>
+            </div>
+            <h3>Movement Validation</h3>
+            <div class="table-wrap"><table><thead><tr><th>Setting</th><th>Meaning and use</th></tr></thead><tbody>
+              <tr><td>Movement Timeout (seconds)</td><td>Time allowed for an in-transit asset to be seen at its destination before it becomes overdue / Not seen. A later eligible observation can still complete it late.</td></tr>
+              <tr><td>RFID Read Window (seconds)</td><td>Window used to suppress equivalent repeated physical reads for movement processing; it is separate from duplicate event-ID retention.</td></tr>
+              <tr><td>Alert Grace Period (seconds)</td><td>Additional delay after the movement timeout before its timeout alert is emitted. It does not extend the movement timeout.</td></tr>
+              <tr><td>Gantry Event Wait Window (seconds)</td><td>Quiet-time window for collecting related RFID events from a gantry passage before PO/CO tag-count validation.</td></tr>
+              <tr><td>Route graph configuration</td><td>Advanced allowed source/destination zone configuration used by route-based validation. Review with engineering when adding zones; the baseline is deny-by-default. Do not assume a location name alone creates an allowed route.</td></tr>
+            </tbody></table></div>
+            <h3>Data Retention</h3>
+            <div class="table-wrap"><table><thead><tr><th>Setting</th><th>Meaning and use</th></tr></thead><tbody>
+              <tr><td>RFID Event Idempotency Retention (seconds)</td><td>How long processed event IDs are remembered to suppress a repeat delivery. After expiry and cleanup the same ID can be treated as new.</td></tr>
+              <tr><td>Scan History Retention (days)</td><td>Retention for ordinary non-alert scan records before eligible cleanup.</td></tr>
+              <tr><td>Resolved Alert Retention (days)</td><td>Retention for resolved RFID alert records. Unresolved alerts do not use this resolved-alert expiry.</td></tr>
+              <tr><td>Asset Movement Retention (days)</td><td>Retention for completed or terminal movement records; active movements are not treated as completed records.</td></tr>
+              <tr><td>Import Log Retention / Export Log Retention (days)</td><td>How long completed import and export execution logs remain eligible for retention before cleanup.</td></tr>
+            </tbody></table></div>
+            <p>Retention is an operational and audit decision. Shortening it can remove evidence; verify the site's policy and backups before saving. Values shown in screenshots are examples of configured values, not guaranteed defaults.</p>
+            <p>Use the profile menu for personal preferences and password. <b>Log Viewer</b> provides time, level and text filters and refresh/download controls as permitted. Where export is allowed, use <b>Export CSV</b> on a list and inspect <b>Export History</b> to track or download the result. Import and export availability depends on permissions and the installed build; inspect validation errors and scope before applying imported changes.</p>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/admin/movement-validation-settings_1.png" alt="Movement validation settings" loading="lazy" /><figcaption>Movement validation settings are controlled by an administrator.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/data-retention-settings_1.png" alt="Data retention settings" loading="lazy" /><figcaption>Review retention periods before changing them.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/admin/export-history_1.png" alt="Export history" loading="lazy" /><figcaption>Export History lists completed exports and downloads.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="gantry">
+            <h2>Gantry dashboard</h2>
+            <p>On an authorized workstation, open the gantry's site-provided Node-RED address, normally <code>http://&lt;gantry-host&gt;:1880/dashboard/operations</code>. Use the dashboard navigation to switch pages. Each gantry has its own identity and location; do not assume two units share the same address.</p>
+            <ul><li><b>Operations:</b> check readiness, MQTT and Admin authentication, LiDAR and RFID reader status, active zones, direction, current passage, tags, recent events and logs. Move assets through the gantry as directed by the site's operating procedure.</li><li><b>Recent RFID events:</b> filter by time, direction or other displayed fields and export CSV. Event ID, tags, location and MQTT handoff help correlate with Admin Scan Histories. <b>Handed to MQTT</b> means the gantry handed the event to the broker; it does not prove that the central system accepted or updated the asset.</li><li><b>System log:</b> filter level, date or text and export CSV when investigating a fault. Report the timestamp, device and event to support.</li><li><b>Configuration:</b> authorized technicians manage identity, Admin, MQTT, LiDAR zones/direction, RFID reader, timing, I/O and retention. Review values and use the on-screen save/apply action. Settings cannot be applied during an active passage. Blank password fields preserve the saved password; do not enter credentials in screenshots or support tickets.</li></ul>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/gantry/p4_gantry-app_operations_1.png" alt="Gantry operations dashboard" loading="lazy" /><figcaption>Operations readiness, active zones and passage.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/gantry/p4_gantry-app_recent-rfid-events_1.png" alt="Gantry recent RFID events" loading="lazy" /><figcaption>Recent RFID events and filters.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/gantry/p4_gantry-app_system-log_1.png" alt="Gantry system log" loading="lazy" /><figcaption>System log and CSV export.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/gantry/p4_gantry-app_configuration_1.png" alt="Gantry configuration" loading="lazy" /><figcaption>Configuration is for authorized technicians.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="checkout">
+            <h2>Dispatch checkout</h2>
+            <p>This section describes the <b>Checkout PC</b>. For the mobile alternative use <a href="#handheld-checkout">Handheld Checkout</a>; the two apps share central staging rules but not their local session, completeness checks or recovery behavior.</p>
+            <p>At the Checkout PC, open the checkout webpage. Check <b>RFID Reader Online</b>, <b>MQTT Broker Connected</b> and <b>Admin Connected</b>, and verify that the correct receiving/dispatch location is configured. Use the language control to choose English or Chinese. <b>Settings</b> requires a separate authorized settings login.</p>
+            <ol class="steps"><li>Select the correct <b>PO/CO</b> and choose <b>Load</b>. This starts a checkout session and loads its expected assets. Check the order and rows before scanning.</li><li>Place only intended items within the reader zone and choose <b>Start Scan</b>. Stop scanning with <b>Stop Scan</b> when finished. Review each row, open its detail or image where available, and inspect <b>Exceptions</b>.</li><li>Resolve unexpected, unknown, ambiguous, invalid or ineligible scanned assets and any reader/location problem. A row action can clear a cached observation for a corrected rescan; it does not delete the central asset.</li><li>When <b>Confirm Checkout</b> is enabled, review the confirmation and submit. Wait for the central result and completion summary. If the request fails or times out, do not assume success; investigate and follow the site's retry/recovery procedure.</li><li>When intentionally abandoning a session, <b>Reset Session</b> asks for confirmation and clears the local session and cached observations. Do not reset another operator's work.</li></ol>
+            <p>The summary shows <b>Expected</b>, <b>Detected</b>, <b>Missing</b>, <b>Unexpected</b>, <b>Unknown</b> and <b>Unvalidatable</b>. In partial-checkout mode at least one eligible expected asset must be detected; unscanned siblings can remain for a later checkout. In strict mode all expected assets must be detected and valid. Unknown, wrong-order, invalid or ambiguous scanned assets still block submission. Accepted asset statuses and partial mode are site configuration, not assumptions from the counters.</p>
+            <p>Successful checkout stages only the accepted scanned assets for dispatch. Verify the resulting central asset state, then use the dispatch gantry exit to complete final dispatch under the configured rule. A duplicate response for the same transaction is handled idempotently; a timeout alone is not success.</p>
+            <p><b>Settings for technicians:</b> use the site-approved local Settings credentials from your administrator. Change any initial password after first access. Authenticate, then review Account Security, Location, MQTT/broker, central server and reader configuration. Use the relevant section's Save action; <b>Reset Draft</b> discards unsaved edits, <b>Reload</b> reloads saved settings, and <b>Logout</b> ends the settings session. Use site-approved connection values and never disclose passwords or tokens.</p>
+            <h3>Configure the checkout workstation</h3>
+            <p>Open <b>Settings</b>, sign in, and work through the sections below. Each section has its own Save button; save and verify that section before moving on. Values must match the installed system and reader, not the sample screenshot.</p>
+            <div class="table-wrap"><table><thead><tr><th>Section / input</th><th>Meaning and action</th></tr></thead><tbody>
+              <tr><td>Account Security: Current Password, New Password, Confirm New Password</td><td>Change the local checkout Settings account password. Enter the current password and the same new password twice; choose <b>Change Password</b>.</td></tr>
+              <tr><td>Location</td><td>Select the central Receiving/Dispatch location for this station, then <b>Save Location</b>. The location must agree with the workstation device and intended operation.</td></tr>
+              <tr><td>Broker connection: MQTT URL</td><td>Connection URL for the MQTT broker; select the protocol and reachable host/port supplied by the site.</td></tr>
+              <tr><td>Topic Prefix</td><td>Saved broker integration prefix shown in connection information. The current central checkout submission does not automatically prepend it to an HTTP request.</td></tr>
+              <tr><td>Checkout Topic</td><td>Saved checkout observation topic. In the current implementation the central checkout transaction uses the Admin HTTP client; this field does not by itself redirect that transaction. Confirm the integration contract with engineering.</td></tr>
+              <tr><td>Broker Request Timeout (ms)</td><td>Timeout used for broker connection attempts; it also influences the broker reconnect interval. It is separate from the server request timeout. Save the broker section with <b>Save MQTT</b>.</td></tr>
+              <tr><td>Server: Endpoint / Port</td><td>HTTP(S) address and port for the central Admin service as reachable from the checkout backend.</td></tr>
+              <tr><td>Server Request Timeout (ms) / Health API Path</td><td>Maximum wait for a central request and the path used for the central health check.</td></tr>
+              <tr><td>Device Identifier / Device Password / Access Token</td><td>The registered checkout device identity and its technical authentication credentials. Match the Admin device record and site authentication policy; protect these values. Save with <b>Save Server</b>.</td></tr>
+              <tr><td>Reader Host / IP and Port</td><td>Network address and TCP port of this workstation's physical RFID reader, not the Admin web address.</td></tr>
+              <tr><td>Receive Framing / Transmit Framing</td><td>How reader responses and outgoing commands are framed. Choose <b>STX_ETX</b>, <b>NUL_LF</b> or <b>EMPTY</b> to match the reader protocol; wrong framing can prevent scans.</td></tr>
+              <tr><td>Start Command / Stop Command</td><td>Exact reader commands sent when starting or stopping a scan. Use the configured reader protocol.</td></tr>
+              <tr><td>Tag Separator / No-read Response</td><td>Separator between returned tags and the reader's response when no tag is read. They control how the response is interpreted.</td></tr>
+              <tr><td>Reconnect Interval (ms) / Freshness Window (s)</td><td>Delay between reader reconnection attempts and the maximum age for reader-status freshness. An online-looking but stale reader may block checkout. Save with <b>Save Reader</b>.</td></tr>
+            </tbody></table></div>
+            <p>After saving, return to <b>Checkout</b>, verify Admin, MQTT and reader indicators, and perform an approved test. <b>Reset Draft</b> discards unsaved edits; <b>Reload</b> fetches saved settings. Saving a configuration is not the same as completing a checkout.</p>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/dispatch/1.png" alt="Checkout workstation before order selection" loading="lazy" /><figcaption>Checkout workstation and connection indicators.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/dispatch/5.png" alt="PO or CO selection in checkout" loading="lazy" /><figcaption>Select the PO/CO before loading.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/dispatch/6.png" alt="Checkout session and asset evidence" loading="lazy" /><figcaption>Loaded session and expected asset evidence.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/dispatch/7.png" alt="Checkout exceptions menu" loading="lazy" /><figcaption>Open Exceptions to inspect blockers.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/dispatch/9.png" alt="Valid detected assets ready for checkout" loading="lazy" /><figcaption>Review the detected assets before confirming.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/dispatch/10.png" alt="Checkout confirmation dialog" loading="lazy" /><figcaption>Review the confirmation before submission.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/dispatch/11.png" alt="Checkout completion summary" loading="lazy" /><figcaption>Completion summary after the central result.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/dispatch/16.png" alt="Checkout exception examples" loading="lazy" /><figcaption>Review and correct blocking observations.</figcaption></figure>
+              <figure class="figure"><img src="assets/images/current/dispatch/14.png" alt="Authorized checkout settings" loading="lazy" /><figcaption>Checkout settings are protected.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="handheld-install">
+            <h2>Install S-RFID Reader on the handheld</h2>
+            <ol class="steps"><li>On the PC, place the site-approved Android APK in the same folder as <code>apk_server.py</code> and <code>start-apk-server.bat</code>. Python 3 must be installed and available as <code>python</code>. Do not use an unverified APK.</li><li>Double-click <code>start-apk-server.bat</code>. Keep its window open and note the complete URL it displays. The pictured address is an example, not a fixed address. If Windows Firewall prompts, allow the server on the approved private network.</li><li>Connect the CipherLab RS38 and PC to the same approved local network. On the handheld, open a web browser and enter the displayed PC URL including the port. Do not enter <code>localhost</code> on the handheld: that would point to the handheld itself.</li><li>Tap the approved APK link, open the download and choose <b>Install</b>. If Android asks, grant the browser or file manager permission to install from this source in accordance with site policy, then return to the installer.</li><li>Choose <b>Open</b> after installation. Confirm S-RFID Reader opens and its Admin, RFID, scanner and MQTT indicators are usable. The RS38 vendor reader service and hardware must be present. If an update is rejected, ask support about package signatures rather than uninstalling the app and losing local queued data.</li><li>After the download, stop the PC server with <b>Ctrl+C</b>. It is an unauthenticated HTTP download service for a trusted local network, not an Internet-facing service.</li></ol>
+            <div class="screens">
+              <figure class="figure"><img src="assets/images/current/handheld/apk-installation_1.png" alt="APK download server displays a PC address" loading="lazy" /><figcaption>Start the PC download server and use its displayed address.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/apk-installation_2.png" alt="APK download page on Android" loading="lazy" /><figcaption>Open the address in the handheld browser and select the approved APK.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/apk-installation_3.png" alt="Android app installation confirmation" loading="lazy" /><figcaption>Confirm installation on Android.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/apk-installation_4.png" alt="Android installation completed" loading="lazy" /><figcaption>Open the installed app.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="handheld">
+            <h2>Use the handheld</h2>
+            <p><b>Home quick actions:</b> Rack Stock Take, <b>Checkout</b>, QR Code Search and RFID Tag Search. Use Checkout for outbound staging; use Rack Stock Take for placement on a confirmed rack. Searching a tag or QR code is not a transaction.</p>
+            <p>The header shows RFID reader, Admin API, QR scanner, MQTT and pending-sync status. Tap the menu for Home, RFID Tag Search, QR Code Search, Device Info, Connection Status, Settings, Diagnostics and About. Status details help distinguish a reader problem from an Admin or broker connection problem. The app does not require the warehouse user's Admin web login for ordinary scanning; Settings has its own protected access.</p>
+            <div class="screenshot-placeholder" id="hh120-01"><b>HH120-01 - Screenshot pending: updated Home</b><br />Capture the complete Home quick actions including Checkout, with RFID, Admin API, QR scanner, MQTT and pending-sync indicators. Use an approved test device and no visible credentials.</div>
+            <h3>RFID Tag Search</h3>
+            <ol class="steps"><li>Open <b>RFID Tag Search</b>. Use the on-screen scan control or hold the physical RFID trigger to read nearby tags; stop or release when finished.</li><li>Review the count, last tag and scanned-tag list. Tap a row's information action to request details from the Admin system. Asset results can include material, description, serial, batch/lot, PO/CO, location, rack and status; a rack or unknown tag is classified separately.</li><li>Close the detail or choose <b>Clear Results</b> to clear the local list. An unavailable-offline result is not proof that a tag is unknown. A search result is not confirmation of a rack stock-take update.</li></ol>
+            <h3>QR Code Search</h3>
+            <p>Open <b>QR Code Search</b>, tap <b>Scan QR code</b> or use the physical scanner key, and point at the rack QR label. Open QR Info to fetch the rack's identity and location from Admin. Use <b>Clear Results</b> to clear the local search list. Searching a QR code alone does not assign assets to the rack.</p>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/27.png" alt="Handheld RFID tag search" loading="lazy" /><figcaption>RFID Tag Search and scan control.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/26.png" alt="Handheld scanned RFID tag list" loading="lazy" /><figcaption>Review scanned tags and open details.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/29.png" alt="Handheld QR Code Search" loading="lazy" /><figcaption>QR Code Search reads rack labels.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/31.png" alt="Handheld scanned QR code list" loading="lazy" /><figcaption>Open QR Info for the selected rack.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="handheld-checkout">
+            <h2>Handheld Checkout</h2>
+            <p>Use Home <b>Checkout</b> to stage the physically scanned assets of one PO/CO for outbound dispatch. No rack selection is required. Successful central processing sets <b>Ready for Dispatch</b>, not Dispatched.</p>
+            <h3>Before starting</h3>
+            <ul><li>Check the handheld identity, Admin API, QR scanner, RFID reader and MQTT connection. A valid PO/CO must be available in Admin master data.</li><li>Ask Admin to verify the <a href="#checkout-rule">enabled staging rule includes this handheld</a> and permits the intended current asset states.</li><li>Check the <b>Location</b> summary and actual physical work area. Checkout uses the configured handheld location when supplied; without one it uses the central <b>Operation Area / Receiving-Dispatch</b>. It does not reuse the rack from a Stock Take session.</li></ul>
+            <h3>Select the PO/CO, scan assets and submit</h3>
+            <ol class="steps">
+              <li>Open <b>Checkout</b>. Select a PO/CO in one of three ways: tap <b>Scan QR code</b> and scan its QR label; type the plain value into <b>PO/CO code</b> and tap <b>Verify</b>; or use <b>Or select from the list</b>. The list excludes orders whose assets are all Dispatched.</li>
+              <li>For scanned or typed codes, wait for verification with Admin. The QR must contain the plain PO/CO value, not a rack code or a URL. Unknown codes, rack QR codes starting <code>P4:RACK:</code>, lookup failures and PO/COs with no non-dispatched assets are rejected with a warning. Correct the code or connection and try again.</li>
+              <li>Check the selected PO/CO and Location. Selecting a PO/CO switches the normal reader mode from QR to RFID. Hold the physical RFID trigger or use the on-screen RFID control to scan only the intended assets.</li>
+              <li>Review <b>Assets to check out</b>, Last asset and the asset rows. Only matching non-dispatched assets are added. Other-PO/CO and already-dispatched tags show warnings and are not submitted; unresolved offline tags are also excluded. Unregistered tags are ignored and counted. Remove any incorrectly staged row before submission.</li>
+              <li>Choose <b>Submit checkout</b> when a PO/CO and at least one staged asset are present. Only that scanned subset is sent. The app stops scanning, persists the outgoing observation and shows <b>Waiting for confirmation</b>. Scanning, row removal and Clear PO/CO are disabled while that request is pending.</li>
+              <li>Read <b>Last checkout</b> after the central response. Verify the processed assets in Admin <b>Assets</b>, <b>Scan Histories</b> and <b>Asset Movements</b>. Only after successful staging should the items follow the approved final-dispatch gantry flow.</li>
+            </ol>
+            <p><b>Change the PO/CO before submit:</b> choose <b>Clear PO/CO</b>, then scan or select the next code. This clears the current staged rows and warnings; rescan the intended items. Do not use it to abandon an already submitted request.</p>
+            <div class="screens">
+              <div class="screenshot-placeholder" id="hh120-02"><b>HH120-02 - Screenshot pending: Checkout PO/CO selection</b><br />Capture Scan QR code, PO/CO code, Verify, list selection and Location before selection.</div>
+              <div class="screenshot-placeholder" id="hh120-03"><b>HH120-03 - Screenshot pending: Checkout validation warning</b><br />Capture a rack QR or unknown-PO/CO warning with the code field, using non-production sample data.</div>
+              <div class="screenshot-placeholder" id="hh120-04"><b>HH120-04 - Screenshot pending: staged Checkout assets</b><br />Capture selected PO/CO, Location, asset count, staged rows, remove action and Submit checkout. Include a wrong-PO/CO warning in a separate capture if needed.</div>
+              <div class="screenshot-placeholder" id="hh120-05"><b>HH120-05 - Screenshot pending: central confirmation</b><br />Capture Waiting for confirmation and, separately, Last checkout success or partial result with processed counts. Do not label a pending queue as success.</div>
+            </div>
+            <h3>Interpret the central result</h3>
+            <div class="table-wrap"><table><thead><tr><th>Result</th><th>Meaning and next action</th></tr></thead><tbody>
+              <tr><td>SUCCEEDED</td><td>All submitted reads were reported processed. The app clears the selected PO/CO and staged list, retaining Last checkout. Check that the assets are Ready for Dispatch.</td></tr>
+              <tr><td>DUPLICATE</td><td>The request was already processed; it is not another checkout. The app clears the local selection/list. Verify the earlier central result.</td></tr>
+              <tr><td>PARTIAL</td><td>Some submitted reads succeeded and some did not. This is a processing issue, not the intentional choice to submit a subset of an order. The app retains the PO/CO and staged rows for review; central successes are not automatically rolled back. Inspect per-asset scan results and correct the failed items before a deliberate retry.</td></tr>
+              <tr><td>FAILED</td><td>No successful processing was reported, or the event failed validation. The PO/CO and staged rows remain for correction and retry. Check device/location, PO/CO and the matching enabled staging rule.</td></tr>
+              <tr><td>Still waiting</td><td>No matching central response has reached the app. Check connectivity, the outgoing queue and result-topic subscription. A published message or zero pending count is not business confirmation.</td></tr>
+            </tbody></table></div>
+            <h3>Location and recovery limits</h3>
+            <p>For a handheld with no explicit Checkout location, the backend must resolve exactly one active Operation Area / Receiving-Dispatch location when the request omits location. Missing or ambiguous configuration is rejected. If the handheld sends a location and Admin has a fixed device-master location, they must agree; an unassigned mobile handheld may send a registered location. Stock Take is different: its confirmed rack anchors location and can override fixed device placement. Coordinate these settings with Admin rather than assuming Any warehouse means Checkout anywhere.</p>
+            <div class="callout"><b>Cancel is not a recall:</b> before submission, Cancel discards the local Checkout session. After submission, Cancel clears the local screen but an already queued event can still be sent and processed. Do not restart or resubmit to solve an unknown result. Preserve local data and verify Admin records first.</div>
+            <p>Checkout selection, staged rows and waiting/result state are held in memory only; they do not have Stock Take's persisted Resume/Discard recovery. Submitted observations use the persistent outbox, so they may still be delivered after an app restart even though the Checkout screen no longer restores their context. If connectivity is lost, restore it and inspect the central records before recreating work. The current staged Checkout list holds up to 500 distinct assets; keep batches within that limit and confirm their counts.</p>
+            <h3>What the applications exchange</h3>
+            <p>PO/CO verification and asset lookup use the Admin API. Submit creates one <code>rfid.tags.observed</code> event with handheld identity, operation <code>DISPATCH</code>, selected PO/CO and the staged RFID tags, without rack metadata. MQTT carries it to central validation and scan-driven tracking. The backend publishes a <code>handheld.operation.result</code> response to the configured device-specific result topic (baseline <code>p4/handheld/v1/{deviceId}/responses</code>). The app matches the response to the submitted request ID and operation; a response for Stock Take does not complete Checkout.</p>
+          </section>
+
+          <section class="manual-section" id="stocktake">
+            <h2>Rack Stock Take</h2>
+            <ol class="steps"><li>From Home choose <b>Rack Stock Take</b> and start the session. If an incomplete workflow is recovered, choose <b>Resume</b> or <b>Discard</b> deliberately before scanning.</li><li>Scan the rack QR code with the scanner or enter the code and select <b>Use QR</b>. Check the candidate rack name and location; choose <b>Confirm Rack</b>. If wrong, <b>Clear Candidate</b> and scan again. The confirmed rack determines the location.</li><li><b>New in 1.2.0:</b> select a valid <b>PO/CO</b> from the loaded list, tap <b>Scan QR code</b> in the PO/CO panel, or type its plain value into <b>PO/CO code</b> and choose <b>Verify</b>. For scanned/typed values, wait for Admin verification before continuing. The selected PO/CO filters the displayed staged list and submitted assets.</li><li>Use the RFID scan control or physical trigger to scan the intended assets. Tap an asset to inspect its details; use its remove action only to remove an incorrectly staged item. Repeated reads do not create extra asset rows. The rack remains locked; scanning another rack label does not switch it.</li><li>Resolve displayed blockers, including unresolved offline tag data or an invalid PO/CO, and review the rack and staged list. Choose <b>Submit</b>. The app queues the observation and waits for backend processing/confirmation; a local queue or MQTT publish alone is not proof of a central asset update.</li><li>Check the result and sync notice, then confirm the asset's location, rack, movement and scan history in Admin web. Use <b>Cancel</b> only when intentionally abandoning the current workflow.</li></ol>
+            <h3>PO/CO QR selection and validation</h3>
+            <p>The PO/CO QR label must encode the <b>plain PO/CO identifier</b> exactly as recognized by Admin. A rack QR starting <code>P4:RACK:</code> belongs in the rack-selection step, not the PO/CO field. While a rack is confirmed and no PO/CO is selected, the PO/CO scan control accepts the order code. Once selected, use <b>Clear PO/CO</b> to make QR/Verify selection available again, or choose another loaded list entry.</p>
+            <p>Unknown PO/CO, rack QR and failed Admin lookup show warnings and do not select the code. Unlike Checkout verification, Stock Take does not require a positive non-dispatched asset count: it accepts a known PO/CO. That does not authorize restoring dispatched stock; the backend still decides which observations can update assets. An online-verified code can be selected even if absent from the loaded list; a list-load failure is not bypassed by an unverified typed value.</p>
+            <p>The PO/CO selection does not select a rack or invent asset rows. Assets read before rack confirmation are not counted for submission. After rack confirmation, stored rows may span multiple PO/COs locally, but display and submission use only the selected order. Changing or clearing that selection does not automatically delete all captured rows; review the filtered count. Unknown tags are excluded; unresolved-offline tag issues block completion.</p>
+            <p>Submit requires an active session, confirmed rack, valid PO/CO and at least one matching staged asset, with no unresolved-offline blocker or pending confirmation. It sends <code>STOCK_TAKE</code> with the confirmed rack ID, selected PO/CO and matching RFID tags. A qualifying central result can set In Storage, assign the rack's warehouse and complete an eligible In Transit movement.</p>
+            <div class="screens">
+              <div class="screenshot-placeholder" id="hh120-06"><b>HH120-06 - Screenshot pending: Stock Take PO/CO QR controls</b><br />Capture the confirmed rack and location, Scan QR code, PO/CO code, Verify and existing PO/CO list together.</div>
+              <div class="screenshot-placeholder" id="hh120-07"><b>HH120-07 - Screenshot pending: verified Stock Take order</b><br />Capture a QR-verified selected PO/CO, filtered asset count, Clear PO/CO and Submit. Also capture an invalid/rack-code warning for the validation example.</div>
+              <div class="screenshot-placeholder" id="hh120-08"><b>HH120-08 - Screenshot pending: Stock Take central result</b><br />Capture Waiting for confirmation and the resulting success/partial message. Pair it later with an Admin asset showing the confirmed warehouse and rack.</div>
+            </div>
+            <p>If connectivity drops, preserve the app and its local data. Pending observations can be retried after connectivity returns. A full queue, unresolved required tags or missing backend response can block completion; do not treat a queued item as completed. If the app restarts, review the recovery prompt rather than starting duplicate work.</p>
+            <p>After <b>SUCCEEDED</b> or <b>DUPLICATE</b> with no remaining responses, the app resets the confirmed rack, selected PO/CO and staged rows, retaining the result. On <b>PARTIAL</b> or <b>FAILED</b>, it returns to review and retains the workflow; inspect actual central updates before retrying because successes are not automatically rolled back. Cancel after submission is not a recall of an already queued observation.</p>
+            <p class="small muted"><b>Historical handheld images below:</b> retained from 1.1.0 for rack confirmation, list selection and asset review. They do not show the new PO/CO QR/Verify controls; use HH120-06 to HH120-08 for replacement captures.</p>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/1.png" alt="Handheld stock take session" loading="lazy" /><figcaption>Rack Stock Take session.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/2.png" alt="Rack QR candidate and confirmation" loading="lazy" /><figcaption>Scan and confirm the correct rack.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/5.png" alt="Select PO or CO in rack stock take" loading="lazy" /><figcaption>Select the relevant PO/CO.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/6.png" alt="Staged assets and stock-take issues" loading="lazy" /><figcaption>Review staged assets and resolve warnings before submit.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/7.png" alt="Handheld staged asset details" loading="lazy" /><figcaption>Open a staged asset for its details.</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="manual-section" id="handheld-settings">
+            <h2>Handheld settings and diagnostics</h2>
+            <p>Open <b>Settings</b> from the app menu and authenticate with the site-approved local Settings credentials from your administrator. Change any initial password after first access.</p>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_12.png" alt="Handheld Settings Access sign-in dialog" loading="lazy" /><figcaption>Enter the local Settings credentials and choose Unlock Settings.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_13.png" alt="Handheld Settings Sections selector" loading="lazy" /><figcaption>Choose a Settings section; indicators show the connection state.</figcaption></figure>
+            </div>
+            <h3>Choose and save a settings section</h3>
+            <p>Tap a tile under <b>Settings Sections</b>, then scroll down to its fields and the <b>Actions</b> area. Edit the values approved by the site and tap <b>Save</b>. Check for the success message; if validation fails, correct the displayed errors and save again. Connection tests use the saved configuration, so save intended changes before testing them. <b>Cancel</b> discards unsaved changes. A saved technical password appears as masked characters; leave that placeholder unchanged to keep it. Clearing the field and saving removes the saved credential. <b>Restore Defaults</b> asks for confirmation and resets configuration; stored technical credentials are cleared separately. Use it only as directed by support, and make sure connection settings and credentials can be restored before confirming.</p>
+            <h3>General and Device Location</h3>
+            <p><b>General</b> contains the Device ID and English/Chinese language choice. The Device ID must match the registered handheld device used by the Admin system. Select a language and save to apply the choice.</p>
+            <p>In <b>Device Location</b>, tap <b>Choose Location</b> to load the list from Admin, select the assigned location or <b>Any warehouse</b>, and save. If locations do not load, check the Admin API connection and retry. For Rack Stock Take, the confirmed rack's location is authoritative even when a device location is configured.</p>
+            <p>For <b>Checkout</b>, a configured location is used without a rack; with no configured location the request uses the Operation Area. Coordinate the handheld selection with any fixed location in the Admin device record, and follow <a href="#handheld-checkout">Checkout location and recovery limits</a>. Any warehouse does not make the last Stock Take rack the next Checkout location.</p>
+            <div class="table-wrap"><table><thead><tr><th>Input</th><th>Meaning</th></tr></thead><tbody>
+              <tr><td>Device ID</td><td>Identity sent by this handheld to the central system; match the registered device identity and login credentials.</td></tr>
+              <tr><td>Language</td><td>Handheld interface language. Select English or Chinese and save.</td></tr>
+              <tr><td>Location / Loaded Locations</td><td>Configured device location or Any warehouse. The location selector fetches central locations; a confirmed rack supplies the stock-take location.</td></tr>
+            </tbody></table></div>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_14.png" alt="Handheld General settings with device ID, language and actions" loading="lazy" /><figcaption>General settings and the Save, Cancel and Restore Defaults actions.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_16.png" alt="Handheld Device Location settings" loading="lazy" /><figcaption>Choose the device location and save the selection.</figcaption></figure>
+            </div>
+            <h3>Remote API</h3>
+            <p>Set the site-approved Admin <b>Base URL</b>, health, location, asset, rack, device-login and refresh paths, timeout and retry count. If the site requires device authentication, set <b>Credential Required</b> and the registered device login password. Save intended changes, then use <b>Test API Connection</b> and verify the Admin status; a successful connection test alone does not prove a stock-take update succeeded.</p>
+            <div class="table-wrap"><table><thead><tr><th>Input</th><th>Meaning</th></tr></thead><tbody>
+              <tr><td>Base URL</td><td>Admin server address as reachable from the handheld. The handheld's localhost is the handheld, not the Main PC.</td></tr>
+              <tr><td>Health Path</td><td>Path used for the Admin connectivity check.</td></tr>
+              <tr><td>Locations Path / Assets Path / Racks Path</td><td>API paths used to load locations and resolve asset or rack data.</td></tr>
+              <tr><td>Device Login Path / Device Refresh Path</td><td>Paths for device authentication and session refresh.</td></tr>
+              <tr><td>Timeout ms / Retry Count</td><td>Timeout is the maximum wait per API request in milliseconds. Retry Count is saved and validated, but the current API request path does not use it to automatically repeat requests; do not rely on it for retries.</td></tr>
+              <tr><td>Credential Required / Device Login Password</td><td>Enable technical device authentication when required and provide the matching password configured for the registered device. This is separate from the local Settings password.</td></tr>
+            </tbody></table></div>
+            <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_17.png" alt="Handheld Remote API settings and connection test" loading="lazy" /><figcaption>Remote API settings. Use the site-approved address and paths.</figcaption></figure>
+            <h3>MQTT</h3>
+            <p>Choose the site-approved protocol and TLS setting, broker host and port, username/password, client ID and keep-alive. The section also contains clean-session, QoS, topic prefix, RFID observation and handheld-result topic templates, timeout and reconnect settings. Use the values provided by the site administrator; do not copy another device's client ID or assume the pictured addresses are yours. Save intended changes, then use <b>Test MQTT Connection</b> and check the MQTT indicator and backend responses.</p>
+            <div class="table-wrap"><table><thead><tr><th>Input</th><th>Meaning</th></tr></thead><tbody>
+              <tr><td>Protocol / TLS Enabled</td><td>Broker transport: WebSocket, Secure WebSocket, MQTT TCP or MQTT TLS, and whether TLS is enabled. Match the broker's supported configuration.</td></tr>
+              <tr><td>Broker Host / Broker Port</td><td>Reachable broker host without a path and its port.</td></tr>
+              <tr><td>Username / Password</td><td>Broker credentials when required. An unchanged masked password is retained; clearing and saving removes it.</td></tr>
+              <tr><td>Client ID</td><td>MQTT client identity. Use the unique site-assigned value for this handheld.</td></tr>
+              <tr><td>Keep Alive seconds / Clean Session</td><td>Connection keep-alive interval and whether MQTT starts with a clean session.</td></tr>
+              <tr><td>QoS</td><td>Configured MQTT delivery quality level. It affects message delivery, not proof of central business processing.</td></tr>
+              <tr><td>Topic Prefix</td><td>A saved configuration value; the current publish and response paths use their explicit topic templates below and do not automatically prepend this field. Configure and verify the actual templates.</td></tr>
+              <tr><td>RFID Observation Topic</td><td>Topic template for outgoing RFID observations; preserve required placeholders and match the central subscription.</td></tr>
+              <tr><td>Handheld Result Topic</td><td>Topic template for backend operation responses; it must match the central response configuration.</td></tr>
+              <tr><td>Connection Timeout ms</td><td>Maximum time allowed for a connection attempt, in milliseconds.</td></tr>
+              <tr><td>Reconnect Enabled / Min and Max Reconnect Delay ms</td><td>Whether to reconnect automatically and the bounds for delays between reconnection attempts.</td></tr>
+            </tbody></table></div>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_22.png" alt="Handheld MQTT protocol, TLS, broker host and port" loading="lazy" /><figcaption>MQTT connection settings and test.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_25.png" alt="Handheld MQTT QoS, topic and reconnect settings" loading="lazy" /><figcaption>MQTT topics and reconnect settings.</figcaption></figure>
+            </div>
+            <h3>RFID and Offline Sync</h3>
+            <p>Set the RFID duplicate-read window and use <b>Test RFID Connection</b> to check the reader. Automatic sync, batch size, retry intervals and limit, stale-publishing recovery, queue size and retention control how pending observations are stored and retried. Change them only with support: disabling automatic sync or using unsuitable queue or retention values can delay or lose operational evidence. Preserve pending data until it has been confirmed by the central system.</p>
+            <div class="table-wrap"><table><thead><tr><th>Input</th><th>Meaning</th></tr></thead><tbody>
+              <tr><td>RFID Duplicate Window ms</td><td>Time window for grouping repeated reads of the same tag on the handheld.</td></tr>
+              <tr><td>Automatic Sync Enabled</td><td>Controls automatic draining of queued work. Turning it off can leave events waiting until an authorized retry.</td></tr>
+              <tr><td>Sync Batch Size</td><td>Maximum batch size for a sync pass.</td></tr>
+              <tr><td>Periodic Retry Interval ms</td><td>Interval for automatic retry checks.</td></tr>
+              <tr><td>Stale Publishing Recovery ms</td><td>Age after which work left in publishing can be recovered for retry.</td></tr>
+              <tr><td>Max Retry Delay ms / Retry Limit</td><td>Upper retry delay and allowed retry limit. Failed work still needs investigation.</td></tr>
+              <tr><td>Max Queue Size</td><td>Maximum queued work capacity; a full queue can prevent new submissions.</td></tr>
+              <tr><td>Queue Retention days / Published History Retention days</td><td>Queue Retention is saved and validated but is not currently used for automatic pending-queue cleanup. Published History Retention controls expiry of published records. Coordinate retention with the site's data and recovery policy.</td></tr>
+            </tbody></table></div>
+            <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_29.png" alt="Handheld offline sync retry, queue and retention settings" loading="lazy" /><figcaption>Offline sync retry, queue and retention controls.</figcaption></figure>
+            <h3>Reference Cache and Settings Access Password</h3>
+            <p><b>Reference Cache</b> sets the lifetime of cached locations, racks, assets and unknown tags, plus the stale-display grace period, in milliseconds. Cached information can be out of date; verify current records when connectivity is restored. In <b>Settings Access Password</b>, enter the current password, new password and matching confirmation, then tap <b>Change Password</b>. Keep the new password under site-approved access controls.</p>
+            <div class="table-wrap"><table><thead><tr><th>Input</th><th>Meaning</th></tr></thead><tbody>
+              <tr><td>Location TTL ms / Rack TTL ms / Asset TTL ms</td><td>How long cached location, rack and asset reference entries are considered fresh.</td></tr>
+              <tr><td>Unknown Tag TTL ms</td><td>How long an unknown-tag lookup result remains cached before it should be refreshed.</td></tr>
+              <tr><td>Stale Display Grace ms</td><td>Additional period in which stale reference data may be displayed; stale data is not a fresh central confirmation.</td></tr>
+              <tr><td>Current Password / New Password / Confirm New Password</td><td>Existing local Settings password and matching replacement. <b>Change Password</b> updates the local Settings account separately from ordinary configuration Save.</td></tr>
+            </tbody></table></div>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_30.png" alt="Handheld Reference Cache settings" loading="lazy" /><figcaption>Reference Cache lifetimes and stale-display grace.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_33.png" alt="Handheld Settings Access Password change form" loading="lazy" /><figcaption>Change the local Settings access password.</figcaption></figure>
+            </div>
+            <h3>Service Tools and Diagnostics</h3>
+            <p>Choose <b>Service Tools</b> and <b>Open Diagnostics</b>, or open Diagnostics from the app menu. This is separate from the CipherLab EZConfig and ReaderConfig device utilities; changes in those utilities should follow the approved device configuration.</p>
+            <p><b>Diagnostics</b> shows reader and scanner state, Admin and MQTT connection details, local database health and outbox counts. <b>Test RFID</b>, <b>Test API</b>, <b>Test MQTT</b> and <b>Retry Sync</b> assist an authorized technician. Pending, publishing, retryable and permanent failures have different meanings. Published means handed to the broker; check the backend response and Admin records for the business result. <b>About</b> gives the app/build information for support.</p>
+            <div class="screens">
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_34.png" alt="Handheld Service Tools screen" loading="lazy" /><figcaption>Open Diagnostics from Service Tools.</figcaption></figure>
+              <figure class="figure phone"><img src="assets/images/current/handheld/p4-handheld_37.png" alt="Handheld Diagnostics tests and retry controls" loading="lazy" /><figcaption>Use Diagnostics to test connections and retry sync.</figcaption></figure>
+            </div>
+            <p>Do not share settings passwords, API keys, broker credentials or tokens. Changing server, topic, reader or location settings can stop all subsequent operations.</p>
+          </section>
+
+          <section class="manual-section" id="troubleshooting">
+            <h2>Troubleshooting</h2>
+            <div class="table-wrap"><table><thead><tr><th>Symptom</th><th>Check and action</th></tr></thead><tbody>
+              <tr><td>Admin or checkout page cannot open after PC startup</td><td>Wait for automatic startup; use the appropriate desktop start script described above, then refresh. Check PC/network power and ask support if it remains unavailable.</td></tr>
+              <tr><td>Handheld download page cannot open</td><td>Keep the APK server window open, use its displayed PC IP and port, connect both devices to the same network and check the private-network firewall. Ask support to confirm Python and the approved APK are present.</td></tr>
+              <tr><td>Reader or scanner unavailable</td><td>Check device power, reader service, cabling, connection indicator and correct reader mode. Check assigned device/location and contact the technician; do not change production settings at random.</td></tr>
+              <tr><td>Tag missing, unknown or unexpected</td><td>Check the correct physical label and PO/CO, reader coverage, tag uniqueness and master data. Remove unrelated items from the read zone and rescan. Do not force checkout.</td></tr>
+              <tr><td>Movement not seen or completed late</td><td>Check the last scan, direction, source/destination, device and configured timeout. Find the item physically. A late valid arrival may complete it; close an unfinished movement only when authorized and appropriate.</td></tr>
+              <tr><td>Handheld pending sync or offline</td><td>Check Wi-Fi, Admin API, MQTT, pending count and Diagnostics. Retry after reconnection; preserve local data and resolve blockers. Verify backend confirmation and the Admin record.</td></tr>
+              <tr><td>Checkout blocked or timed out</td><td>Open Exceptions; verify reader freshness, PO/CO, detected items and accepted statuses. A timeout is not confirmation. Check the central result before retrying.</td></tr>
+              <tr><td>Handheld PO/CO QR not accepted</td><td>Use the plain known PO/CO value, not a rack QR or URL. In Stock Take, confirm the rack first and clear the selected PO/CO before using QR/Verify again. Restore Admin connectivity and retry; Checkout additionally requires at least one non-dispatched asset on the order.</td></tr>
+              <tr><td>Handheld Checkout fails although assets are listed</td><td>Local staging is not central approval. Check that the reporting handheld is an enabled Source Device on the staging Processing rule, its current status is allowed (including In Transit where required), Require PO/CO matches, and Require Rack ID is off. Verify the trusted location and per-asset scan outcome.</td></tr>
+              <tr><td>Handheld Checkout waiting indefinitely or restarted</td><td>Inspect API/MQTT, outbox and result-topic configuration. Match the event and central records before resubmitting. Checkout screen state is memory-only; an already persisted outgoing event can still process after Cancel or restart.</td></tr>
+              <tr><td>Handheld Checkout has a PARTIAL result</td><td>Compare processed counts with per-asset central scans. Some assets may already be Ready for Dispatch. Correct failed items and make a deliberate retry; do not assume an all-or-nothing rollback or confuse this with an intentional scanned subset.</td></tr>
+              <tr><td>Asset remains In Transit after movement timeout or closure</td><td>This is expected: movement progress and asset status are separate. Find the item, check departure/arrival evidence and use an approved confirming workflow. Manual correction needs authorization; closing a movement does not assert arrival.</td></tr>
+              <tr><td>Gantry event visible but asset unchanged</td><td>Check direction, device/location, tag ownership, broker/Admin connection and enabled rules; compare the event ID/time with central Scan Histories and Alerts. MQTT handoff is not central acceptance.</td></tr>
+            </tbody></table></div>
+          </section>
+
+          <section class="manual-section" id="reference">
+            <h2>Status reference</h2>
+            <div class="table-wrap"><table><thead><tr><th>Label</th><th>Meaning</th></tr></thead><tbody>
+              <tr><td>Received</td><td>The asset has been received; it is not necessarily on a storage rack.</td></tr>
+              <tr><td>In Storage</td><td>The asset is recorded in warehouse storage. Check location and rack separately.</td></tr>
+              <tr><td>In Transit (asset status)</td><td><code>IN_TRANSIT</code>: the item left its source and has no qualifying arrival/checkout yet. Rack is cleared on supported departure; location is the last trusted observation, not the destination. See <a href="#in-transit">status transitions</a>.</td></tr>
+              <tr><td>Ready for Dispatch</td><td>The asset has been staged for outbound dispatch; it has not necessarily left the site.</td></tr>
+              <tr><td>Dispatched</td><td>A valid final outbound dispatch was processed. Automatic observations do not normally re-enter it.</td></tr>
+              <tr><td>In transit / Not seen (movement progress)</td><td>A departure was recorded and no qualifying arrival has yet been recorded; Not seen indicates the movement timeout has passed. These are not additional asset statuses.</td></tr>
+              <tr><td>Completed / Completed late / Closed</td><td>Arrival or processing completed; completed late preserves the timeout; closed is a manual end to an unfinished movement, not proof of arrival.</td></tr>
+              <tr><td>Unknown / Unavailable offline</td><td>The system could not identify a tag, or could not resolve it while offline. These are different conditions and need different investigation.</td></tr>
+            </tbody></table></div>
+            <p>For issues, provide support with the time, device, location, PO/CO and scan or movement identifier. Do not include passwords or tokens.</p>
+            <p class="small muted">Documentation v1.2.0 Draft - implementation review and updated Admin screenshots: 7 December 2026. Handheld replacement screenshots pending. <a href="REVIEW_NOTES.txt">Draft evidence and capture checklist</a>.</p>
+          </section>
+        </article>
+      </main>
+    </div>
+    <script src="assets/js/manual.js"></script>
+  </body>
+</html>
